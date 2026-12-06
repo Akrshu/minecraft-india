@@ -1,0 +1,420 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root{font-family:Inter,system-ui,sans-serif;color:#fff;font-synthesis:none}
+*{box-sizing:border-box}
+html,body,#app{margin:0;width:100%;height:100%;overflow:hidden;background:#15231d}
+#game{position:absolute;inset:0}
+canvas{display:block;width:100%;height:100%}
+.brand{position:absolute;top:22px;left:26px;color:#fff;font-weight:900;letter-spacing:1.6px;text-shadow:0 2px 12px #10231c;font-size:15px}
+.brand small{display:block;font-size:10px;font-weight:600;letter-spacing:.5px;margin-top:6px;color:#e0eadf}
+.stats{position:absolute;top:22px;right:26px;display:flex;gap:18px;font-size:18px;filter:drop-shadow(0 2px 5px #1b2b27)}
+#region{position:absolute;top:68px;left:26px;color:#fff;font-size:12px;text-shadow:0 2px 6px #14271f;background:#10251e99;padding:10px 14px;border:1px solid #ffffff40;border-radius:9px;backdrop-filter:blur(10px)}
+#crosshair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;color:#fff;text-shadow:0 1px 5px #18251e;pointer-events:none}
+#hotbar{position:absolute;bottom:74px;left:50%;transform:translateX(-50%);display:flex;gap:7px;padding:9px;background:#101a17b8;border:1px solid #ffffff6b;border-radius:12px;box-shadow:0 10px 35px #0b171b55;backdrop-filter:blur(12px)}
+.slot{width:57px;height:57px;border:1px solid #ffffff4a;background:#17231fd9;display:flex;align-items:center;justify-content:center;position:relative;border-radius:7px}
+.slot.selected{border:2px solid #f7d77a;transform:translateY(-5px);box-shadow:0 0 0 2px #17231f,0 7px 18px #0005}
+.block-icon{font-size:25px;filter:drop-shadow(0 2px 2px #0005)}
+.slot small{position:absolute;bottom:4px;right:6px;color:#fff;font-size:10px;text-shadow:0 1px 3px #000}
+.slot .key{position:absolute;top:4px;left:6px;color:#dce7e0;font-size:9px}
+#hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#fff;font-size:11px;text-shadow:0 1px 4px #000;background:#10221dcc;border:1px solid #ffffff30;padding:10px 16px;border-radius:9px;white-space:nowrap;backdrop-filter:blur(10px)}
+#start-screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(110deg,#071b1bd9,#0b211a88),radial-gradient(ellipse at 50% 40%,#779d83,#142b25);z-index:5}
+.panel{text-align:center;width:min(510px,91vw);padding:42px 38px;background:#12251feF;border:1px solid #c5d9c277;border-radius:20px;box-shadow:0 25px 90px #0008;color:white;backdrop-filter:blur(16px)}
+.flag{font-size:35px;margin-bottom:15px}
+.eyebrow{font-size:10px;letter-spacing:3px;color:#e5cd87;font-weight:800}
+.panel h1{font-size:clamp(29px,6vw,47px);line-height:1.15;margin:17px 0 8px;letter-spacing:-2px;text-shadow:0 4px 20px #0005}
+.panel h1 span{color:#eecb71}
+.byline{font-weight:700;color:#bfd5c2;margin:0 0 22px;font-size:13px}
+.intro{font-size:14px;line-height:1.75;color:#e0e9e1;margin:0 auto 27px;max-width:370px}
+button{border:0;border-radius:9px;background:linear-gradient(135deg,#f1d17c,#dcae4f);color:#1d2a21;font-weight:900;letter-spacing:.7px;padding:15px 27px;cursor:pointer;box-shadow:0 6px 20px #0003;font-size:13px;transition:transform .15s,filter .15s}
+button:hover{filter:brightness(1.08);transform:translateY(-2px)}
+button:active{transform:translateY(1px)}
+.controls-note{font-size:10px;color:#aebdaf;margin:21px 0 0;line-height:1.6}
+#toast{position:absolute;top:112px;left:50%;transform:translateX(-50%);padding:10px 16px;background:#14251ee8;border:1px solid #d8c17a;color:#fff;font-size:12px;border-radius:9px;opacity:0;transition:opacity .2s;pointer-events:none;box-shadow:0 8px 25px #0004}
+#toast.show{opacity:1}
+@media(max-width:600px){.brand{font-size:11px;left:12px;top:12px}.stats{top:12px;right:12px;font-size:14px;gap:8px}#region{top:45px;left:12px;font-size:10px}#hint{font-size:9px;max-width:95vw;white-space:normal;text-align:center;bottom:8px}.slot{width:43px;height:43px}.panel{padding:29px 20px}}
+
+#clock-label{position:absolute;top:119px;left:26px;padding:8px 12px;border-radius:8px;background:#10251e99;border:1px solid #ffffff40;color:#fff;font-size:11px;font-weight:700;letter-spacing:.4px;text-shadow:0 1px 5px #14271f;backdrop-filter:blur(10px)}
+@media(max-width:600px){#clock-label{top:91px;left:12px;font-size:10px}}
+
+#discoveries{position:absolute;top:166px;left:26px;padding:8px 12px;border-radius:8px;background:#10251e99;border:1px solid #ffffff40;color:#fff;font-size:10px;font-weight:700;text-shadow:0 1px 5px #14271f;backdrop-filter:blur(10px)}
+@media(max-width:600px){#discoveries{top:135px;left:12px;font-size:9px}}
+
+#boatman-label{position:absolute;left:50%;bottom:145px;transform:translateX(-50%);padding:9px 14px;border-radius:9px;background:#182b23d9;border:1px solid #e4c477;color:#fff;font-size:10px;font-weight:800;letter-spacing:.5px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;text-shadow:0 1px 4px #000}
+#boatman-label.visible{opacity:1}
+
+#travel-hint{position:absolute;top:210px;left:26px;padding:8px 12px;border-radius:8px;background:#10251e99;border:1px solid #ffffff40;color:#fff;font-size:10px;font-weight:700;text-shadow:0 1px 5px #14271f;backdrop-filter:blur(10px)}
+.travel-sign{display:none}
+#travel-panel,#journey-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#061713c9;backdrop-filter:blur(9px);font-family:Inter,system-ui,sans-serif;color:#f8f4e9}
+.travel-card,.journey-card{position:relative;width:min(520px,calc(100vw - 36px));padding:30px;border:1px solid #d8bd7a88;border-radius:20px;background:linear-gradient(145deg,#17362e,#10251f);box-shadow:0 24px 90px #0009}
+.travel-kicker{font-size:10px;letter-spacing:2px;color:#e7c875;font-weight:800}
+.travel-card h2,.journey-card h2{margin:12px 0 8px;font-size:28px}
+.travel-card p,.journey-card p{color:#d1d8d0;line-height:1.5}
+.travel-close{position:absolute;right:16px;top:12px;border:0;background:transparent;color:white;font-size:27px;cursor:pointer}
+.travel-options{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:22px 0}
+.travel-options button{padding:15px 8px;border:1px solid #688579;border-radius:12px;background:#21483b;color:#fff;font-weight:800;cursor:pointer}
+.travel-options button.chosen{border:2px solid #edc967;background:#385e45}
+.travel-options small{display:block;margin-top:8px;font-size:10px;color:#d8e0d8;font-weight:500}
+#ticket-status{padding:12px;border-radius:10px;background:#0c201a;color:#f2d27a;font-size:13px;margin-bottom:14px}
+#board-trip{width:100%;padding:14px;border:0;border-radius:10px;background:#edc65e;color:#18251e;font-weight:900;letter-spacing:.7px;cursor:pointer}
+#board-trip:disabled{opacity:.4;cursor:not-allowed}
+.journey-card{text-align:center}
+.journey-icon{font-size:56px}
+.journey-progress{height:7px;border-radius:8px;background:#314d42;overflow:hidden;margin:22px 0}
+.journey-progress span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#d7a94a,#f6dc91);transform:scaleX(0);transform-origin:left;animation:journeyFill 7s linear forwards}
+@keyframes journeyFill{to{transform:scaleX(1)}}
+@media(max-width:600px){#travel-hint{top:180px;left:12px;font-size:9px}.travel-options{grid-template-columns:1fr}.travel-card{padding:22px}}
+
+.travel-sign{font-family:Arial,sans-serif}
+
+#car-prompt{position:absolute;left:50%;bottom:185px;transform:translateX(-50%);padding:10px 15px;border-radius:10px;background:#10251ee8;border:1px solid #e3c879;color:#fff;font-size:11px;font-weight:900;letter-spacing:.4px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;text-shadow:0 1px 4px #000}
+#car-prompt.visible{opacity:1}
+.ticket-office{max-height:92vh;overflow:auto}
+.office-subtitle{font-size:13px}
+.route-board{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;margin:18px 0;background:#0d211a;border:1px solid #7e9d83;border-radius:12px;color:#f5e4b6;font-weight:900}
+.route-board b{font-size:22px;color:#e7c36b}
+.travel-options button{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:128px}
+.travel-options button em{font-size:12px;font-style:normal;color:#f4d37b;font-weight:900}
+.transport-emoji{font-size:28px}
+#buy-ticket{width:100%;padding:13px;background:linear-gradient(135deg,#d6e7df,#9eb9a8);margin:0 0 12px}
+#buy-ticket:disabled{opacity:.4;cursor:not-allowed}
+.printed-ticket{background:#f3e9cf;color:#24362e;border-radius:7px;padding:14px 16px;margin:10px 0 14px;box-shadow:0 5px 18px #0004;border:1px dashed #a88b56;font-family:Georgia,serif}
+.printed-ticket.hidden{display:none}
+.ticket-top{display:flex;justify-content:space-between;gap:8px;border-bottom:2px solid #c6b58e;padding-bottom:8px;font-size:11px;letter-spacing:.4px}
+.ticket-top span{font-size:9px;letter-spacing:1px}
+.ticket-route{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px dashed #b4a47f}
+.ticket-route div{display:flex;flex-direction:column;gap:3px}
+.ticket-route small,.ticket-details span{font-family:Arial,sans-serif;font-size:9px;color:#7a7868}
+.ticket-route b{font-size:16px}
+.ticket-route strong{font-size:23px;color:#b58b3d}
+.ticket-details{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;padding:12px 0}
+.ticket-details span{display:flex;justify-content:space-between;gap:8px}
+.ticket-details b{color:#293c32;font-size:10px}
+.ticket-perforation{color:#9e8a62;font-size:11px;overflow:hidden;white-space:nowrap;margin:5px 0}
+#board-trip{width:100%;padding:14px;background:linear-gradient(135deg,#f1d17c,#dcae4f)}
+#board-trip:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:600px){#car-prompt{bottom:150px;font-size:9px}.ticket-office{padding:20px}.travel-options{grid-template-columns:1fr}.travel-options button{min-height:90px}}
+
+#car-prompt{position:absolute;left:50%;bottom:185px;transform:translateX(-50%);padding:10px 15px;border-radius:10px;background:#10251ee8;border:1px solid #e3c879;color:#fff;font-size:11px;font-weight:900;opacity:0;pointer-events:none;white-space:nowrap;text-shadow:0 1px 4px #000}
+#car-prompt.visible{opacity:1}
+.ticket-office{max-height:92vh;overflow:auto}
+.route-board{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;margin:18px 0;background:#0d211a;border:1px solid #7e9d83;border-radius:12px;color:#f5e4b6;font-weight:900}
+.route-board b{font-size:22px;color:#e7c36b}
+.travel-options button{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:128px}
+.travel-options button em{font-size:12px;font-style:normal;color:#f4d37b;font-weight:900}
+.transport-emoji{font-size:28px}
+#buy-ticket{width:100%;padding:13px;background:linear-gradient(135deg,#d6e7df,#9eb9a8);margin:0 0 12px}
+#buy-ticket:disabled,#board-trip:disabled{opacity:.4;cursor:not-allowed}
+.printed-ticket{background:#f3e9cf;color:#24362e;border-radius:7px;padding:14px 16px;margin:10px 0 14px;box-shadow:0 5px 18px #0004;border:1px dashed #a88b56;font-family:Georgia,serif}
+.printed-ticket.hidden{display:none}
+.ticket-top{display:flex;justify-content:space-between;gap:8px;border-bottom:2px solid #c6b58e;padding-bottom:8px;font-size:11px}
+.ticket-route{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px dashed #b4a47f}
+.ticket-route div{display:flex;flex-direction:column;gap:3px}.ticket-route small,.ticket-details span{font-family:Arial,sans-serif;font-size:9px;color:#7a7868}
+.ticket-route b{font-size:16px}.ticket-route strong{font-size:23px;color:#b58b3d}
+.ticket-details{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;padding:12px 0}
+.ticket-details span{display:flex;justify-content:space-between;gap:8px}.ticket-details b{color:#293c32;font-size:10px}
+.ticket-perforation{color:#9e8a62;font-size:11px;overflow:hidden;white-space:nowrap;margin:5px 0}
+#buy-ticket:disabled{opacity:.4}
+@media(max-width:600px){#car-prompt{bottom:150px;font-size:9px}.ticket-office{padding:20px}.travel-options{grid-template-columns:1fr}.travel-options button{min-height:90px}}
+
+#journey-overlay .passenger-card{min-width:min(420px,90vw)}
+#journey-overlay .journey-progress{overflow:hidden}
+#journey-overlay .journey-progress span{display:block;animation:journeyProgress 12s linear forwards}
+@keyframes journeyProgress{from{width:0}to{width:100%}}
+
+#explorer-journal{position:absolute;z-index:20;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);width:min(460px,92vw);max-height:80vh;overflow:auto;background:linear-gradient(145deg,#142b23f5,#243a2ff5);border:1px solid #c9a75b;border-radius:18px;padding:25px;color:#f4f0e5;box-shadow:0 20px 70px #0009;display:none}
+#explorer-journal.open{display:block}
+#explorer-journal h2{margin:4px 0 8px;font-size:21px;color:#f1d17c}
+#explorer-journal p{font-size:12px;color:#c4d1c7;margin:0 0 18px}
+#journal-close{position:absolute;right:12px;top:10px;background:#42584b;color:white;border:0;border-radius:50%;width:30px;height:30px;font-size:20px}
+.journal-task{display:flex;gap:12px;align-items:center;padding:11px 9px;border-bottom:1px solid #ffffff18;font-size:13px}
+.journal-task span{font-size:17px;color:#d4b765}.journal-task.completed{color:#a7d4a6;text-decoration:line-through}
+#journal-count{margin-top:16px;padding:11px;background:#304b3b;border-radius:9px;text-align:center;color:#f2d17a;font-weight:800;font-size:12px}
+.flight-card{max-width:450px}
+.flight-view-label{margin-top:12px;padding:9px;border:1px solid #a8c6bc;border-radius:8px;background:#18392f;color:#f5d88a;font-size:10px;letter-spacing:.7px}
+
+#airport-experience{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(5,15,13,.82);backdrop-filter:blur(9px);color:#f4f0e5;font-family:inherit}
+.airport-shell{position:relative;width:min(760px,96vw);max-height:94vh;overflow:auto;border:1px solid #c5a45d;border-radius:20px;padding:25px;background:linear-gradient(145deg,#142d26,#203c31 65%,#172b26);box-shadow:0 25px 90px #000a}
+.airport-close{position:absolute;right:16px;top:14px;width:34px;height:34px;border:0;border-radius:50%;background:#496052;color:white;font-size:22px;cursor:pointer}
+.airport-topline{display:flex;justify-content:space-between;gap:10px;color:#e4c779;font-size:10px;letter-spacing:1.5px;font-weight:900}
+.airport-shell h2{font-size:clamp(21px,4vw,30px);margin:14px 0 4px;color:#fff}
+.airport-sub{margin:0 0 16px;color:#c7d3ca;font-size:13px}
+.airport-route{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 18px;border-radius:12px;background:#ffffff0c;border:1px solid #ffffff20}
+.airport-route small,.bp-route small{display:block;color:#d8bd75;font-size:9px;letter-spacing:1.3px;margin-bottom:5px}
+.airport-route b{font-size:13px}.airport-plane{font-size:28px;color:#f0cc73}
+.airport-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:17px 0}
+.airport-step{display:flex;align-items:center;gap:8px;padding:10px 8px;border-radius:9px;background:#ffffff0a;color:#aabbb0;font-size:11px}
+.airport-step b{color:#c8a95f}.airport-step.active{background:#d2b66a;color:#1c2b23;font-weight:900}.airport-step.done{color:#a8d5a7;background:#31523d}
+.airport-main{min-height:255px;padding:20px;border-radius:13px;background:#f0eadc;color:#20332a}
+.airport-main h3{font-size:21px;margin:5px 0}.airport-main p{font-size:13px;color:#53665b}
+.airport-service-icon{font-size:34px}
+.airport-form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.airport-form-grid label,.airport-seat-label{display:grid;gap:5px;color:#53665b;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.airport-form-grid input,.airport-seat-label select{width:100%;border:1px solid #c8c1b1;border-radius:7px;padding:9px;background:#fff;color:#24382d;font:inherit;font-size:12px}
+.airport-seat-label{max-width:250px}
+.airport-action{display:block;width:100%;margin-top:16px;padding:13px;border:0;border-radius:8px;background:#d4b45f;color:#1d2b23;font-weight:950;letter-spacing:.8px;cursor:pointer}
+.airport-action:hover{filter:brightness(1.07)}
+.security-scene{position:relative;display:flex;align-items:center;justify-content:center;gap:28px;height:100px;margin:12px 0;background:#d8dfd7;border-radius:10px}
+.security-arch{border:9px solid #567b70;border-bottom:0;border-radius:14px 14px 0 0;padding:20px 18px 4px;color:#35594d;font-size:10px;font-weight:900;text-align:center}
+.security-belt{color:#526a60;font-size:17px}.security-bag{font-size:28px}
+.airport-check-row{display:flex;flex-wrap:wrap;gap:12px;color:#47734f;font-size:10px;font-weight:800}
+.boarding-pass-large{max-width:480px;margin:auto;padding:16px;border:2px dashed #9d8755;border-radius:12px;background:#fffdf6}
+.bp-head{display:flex;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #ddd3bd;color:#24483a;font-size:12px}
+.bp-head span{font-size:9px;letter-spacing:1px;color:#9a7530}
+.bp-route{display:flex;align-items:center;justify-content:space-between;padding:14px 0;color:#24372d}
+.bp-route b{font-size:13px}.bp-route strong{font-size:22px;color:#b18b3e}
+.bp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:10px 0}
+.bp-grid span{font-size:8px;color:#758075}.bp-grid b{display:block;font-size:11px;color:#25382d;margin-top:3px}
+.bp-barcode{font-family:monospace;font-size:26px;letter-spacing:1px;text-align:center;color:#26372d;padding:8px 0}
+.boarding-pass-large>small{display:block;text-align:center;font-size:8px;color:#9a6d37;letter-spacing:.8px}
+.gate-scene{padding:15px;background:#d9e4dc;border-radius:10px;text-align:center}
+.gate-display{padding:12px;background:#1c332a;color:#f1d17a;font-weight:900;letter-spacing:1px}
+.gate-display small{display:block;color:#f4f0e5;margin-top:4px;font-size:10px}
+.gate-counter{margin:14px auto 5px;padding:9px;background:#b6c1b8;color:#31473c;max-width:220px;border-radius:6px;font-weight:900}
+.gate-crew{font-size:28px}
+.airport-map-toggle{margin-top:12px;border:1px solid #c6a45c;border-radius:8px;background:#29483a;color:#f0d58d;padding:9px 13px;font-weight:800;cursor:pointer}
+.airport-map-wrap{display:none;margin-top:12px;padding:14px;border-radius:12px;background:#29463a}
+.airport-map-wrap.open{display:block}.airport-map-wrap h3{margin:0 0 8px;color:#f1d17a;font-size:14px}
+.airport-map-wrap svg{width:100%;height:auto;cursor:pointer}
+.airport-map-wrap p{margin:4px 0 0;color:#c6d5cb;font-size:10px}
+.airport-announcement{margin-top:12px;padding:12px;border-radius:9px;background:#0d211b;color:#e9d28e;font-size:12px}
+@media(max-width:560px){.airport-shell{padding:17px}.airport-steps{grid-template-columns:repeat(2,1fr)}.airport-step{font-size:10px}.airport-form-grid{grid-template-columns:1fr}.airport-route b{font-size:10px}}
+
+.airport-speak{margin-left:8px;border:1px solid #d5b96e;border-radius:20px;background:#385443;color:#f4d98f;padding:5px 10px;font-size:9px;font-weight:900;cursor:pointer;white-space:nowrap}
+.airport-announcement{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+/* National route selector and cinematic passenger window */
+.travel-route-select{display:grid;grid-template-columns:1fr;gap:6px;margin:14px 0;padding:13px;border:1px solid #d8c9a6;border-radius:13px;background:#fffaf0;color:#25443b;text-align:left}
+.travel-route-select label{font-size:9px;letter-spacing:1.2px;font-weight:800;color:#9a7843;margin-top:4px}
+.travel-route-select b{font-size:14px}
+.travel-route-select select{width:100%;padding:11px;border:1px solid #d5c5a2;border-radius:9px;background:#fff;color:#233d35;font:inherit;font-weight:700}
+.travel-postcard{position:relative;margin:14px 0 8px;overflow:hidden;border-radius:13px;box-shadow:0 8px 24px #10231c25}
+.travel-postcard img{display:block;width:100%;height:155px;object-fit:cover;object-position:center}
+.travel-postcard span{position:absolute;left:0;right:0;bottom:0;padding:9px 12px;background:linear-gradient(transparent,#10231cdd);color:#fff4d7;font-size:10px;font-weight:800;letter-spacing:1px}
+.journey-view-note{margin-top:8px;color:#f1d99c;font-size:11px;letter-spacing:.4px}
+@media(max-width:600px){.travel-postcard img{height:115px}.travel-route-select{padding:10px}}
+
+/* v1.5: keep the actual 3D journey visible; travel status is a small floating HUD. */
+#journey-overlay{inset:0;display:block;background:transparent!important;backdrop-filter:none!important;pointer-events:none;z-index:900}
+#journey-overlay .journey-card{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:min(430px,calc(100vw - 28px));padding:12px 18px;border-radius:14px;background:rgba(13,35,28,.82);border:1px solid #d8bd7a88;box-shadow:0 8px 28px #0005;text-align:left}
+#journey-overlay .journey-hud-top{display:flex;justify-content:space-between;color:#f0d58e;font-size:9px;letter-spacing:1.2px;font-weight:900}
+#journey-overlay .journey-card h2{font-size:17px;margin:4px 0}
+#journey-overlay .journey-card p{font-size:10px;margin:0;color:#d1d8d0}
+#journey-overlay .journey-progress{height:4px;margin:8px 0 5px}
+#journey-overlay .journey-progress span{animation:journeyFill 22s linear forwards}
+#journey-overlay .journey-card small{font-size:10px;color:#fff}
+#journey-overlay .journey-view-note{font-size:9px;color:#f0d58e;margin-top:4px}
+@media(max-width:600px){#journey-overlay .journey-card{top:8px;padding:9px 12px}#journey-overlay .journey-card h2{font-size:14px}}
+
+
+/* v1.6 — warm heritage atlas and polished explorer interface */
+#atlas-button{position:fixed;top:74px;left:18px;z-index:25;border:1px solid #e2c88799;border-radius:999px;padding:10px 15px;background:linear-gradient(135deg,#173d32ee,#244e40ee);color:#fff1c9;font-size:10px;font-weight:900;letter-spacing:1.1px;box-shadow:0 8px 24px #10251d55;cursor:pointer;backdrop-filter:blur(12px)}
+#atlas-button span{display:inline-grid;place-items:center;margin-left:7px;width:19px;height:19px;border-radius:6px;background:#f0d99e;color:#294638;font-size:10px}
+#india-atlas{position:fixed;inset:0;z-index:1500;overflow:auto;background:radial-gradient(ellipse at 10% 0%,#315c49 0%,#102820 48%,#091b17 100%);color:#f7f0dc;font-family:inherit;padding:clamp(14px,3vw,34px)}
+.atlas-shell{width:min(1060px,100%);margin:0 auto;padding:clamp(16px,3vw,30px);border:1px solid #d5bd8066;border-radius:24px;background:linear-gradient(145deg,#18372eeF,#102820f5);box-shadow:0 24px 80px #0008}
+.atlas-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.atlas-eyebrow,.atlas-section-title{font-size:9px;letter-spacing:2px;font-weight:900;color:#dfc27d}
+.atlas-header h2{font-family:Georgia,serif;font-size:clamp(30px,5vw,48px);font-weight:600;margin:7px 0;color:#fff4d9}
+.atlas-header h2 span{color:#e9c779}.atlas-header p{margin:0;color:#c4d2c5;font-size:13px}
+.atlas-close{width:38px;height:38px;border-radius:50%;border:1px solid #d9c68c88;background:#ffffff0b;color:#fff;font-size:25px;cursor:pointer}
+.atlas-hero{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin:24px 0;padding:18px;border-radius:18px;background:linear-gradient(110deg,#d8c08a1b,#8fb49b12);border:1px solid #e2d09a33}
+.atlas-map-art{min-height:150px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse,#d5bd7c30,#1d4b3a 65%,#102a22);position:relative;overflow:hidden}
+.atlas-map-art:before{content:"";position:absolute;width:175px;height:145px;background:#d4c18b22;clip-path:polygon(38% 0,64% 8%,77% 22%,72% 36%,89% 48%,76% 60%,68% 78%,56% 100%,45% 83%,36% 67%,23% 58%,15% 41%,25% 25%);border:1px solid #e5d39a}
+.atlas-map-label,.atlas-map-sub,.atlas-map-dots{position:relative;text-shadow:0 2px 8px #0008}.atlas-map-label{font: bold 27px Georgia;color:#f6e3b0}.atlas-map-sub{font-size:8px;letter-spacing:2px;color:#e0c98d}.atlas-map-dots{margin-top:16px;color:#f3d58d}
+.atlas-hero-copy{display:flex;flex-direction:column;justify-content:center;gap:9px}.atlas-hero-copy small,.atlas-detail small{font-size:9px;letter-spacing:1.5px;color:#e7cb83;font-weight:900}.atlas-hero-copy b{font:24px Georgia;color:#fff3d7}.atlas-hero-copy span,.atlas-hero-copy em{font-size:11px;color:#c4d1c6}.atlas-hero-copy em{font-style:normal;color:#9cae9f}
+.atlas-section-title{display:flex;justify-content:space-between;align-items:center;margin:24px 0 12px}.atlas-section-title span{color:#9fb5a5;font-size:10px;letter-spacing:.2px;font-weight:500}
+.atlas-region-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.atlas-region{min-height:118px;text-align:left;padding:14px;border:1px solid #c7b47a44;border-radius:14px;background:linear-gradient(145deg,#ffffff0d,#ffffff04);color:#fff2d5;cursor:pointer;transition:.2s}
+.atlas-region:hover,.atlas-region.current{transform:translateY(-2px);border-color:#e8cc83;background:linear-gradient(145deg,#d8bd7530,#ffffff08)}
+.atlas-number{display:block;color:#e0c47d;font-size:9px;letter-spacing:1px}.atlas-region b{display:block;font:20px Georgia;margin:8px 0 3px}.atlas-region small{display:block;color:#b6c6b9;font-size:8px;letter-spacing:1px}.atlas-region em{display:block;margin-top:10px;color:#e4c87f;font-size:8px;font-style:normal;font-weight:900;letter-spacing:1px}
+.atlas-detail{display:grid;grid-template-columns:1fr 1.2fr auto;align-items:center;gap:18px;margin-top:14px;padding:16px;border-radius:15px;background:#d9c38a17;border:1px solid #dfc47b55}
+.atlas-detail h3{font:25px Georgia;margin:4px 0;color:#fff1d1}.atlas-detail p{margin:0;color:#b9cabc;font-size:11px}.atlas-facts{display:grid;gap:8px;color:#e8d7a8;font-size:11px}.atlas-facts b{font-weight:500;color:#e9e9d8}
+#atlas-travel{border:0;border-radius:999px;padding:12px 16px;background:linear-gradient(135deg,#e6cd8d,#bd9855);color:#18372b;font-size:9px;font-weight:1000;letter-spacing:.7px;cursor:pointer;white-space:nowrap}
+.atlas-state-list{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.atlas-state-list span{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:9px 10px;border-radius:9px;background:#ffffff08;border:1px solid #ffffff0c;color:#c7d2c8;font-size:10px}
+.atlas-state-list span small{font-size:7px;letter-spacing:.4px;color:#82978a;white-space:nowrap}.atlas-state-list span.state-live{border-color:#d9bd7066;color:#f3dfae}.atlas-state-list span.state-live small{color:#e5c779}
+.atlas-footer{margin-top:20px;padding-top:14px;border-top:1px solid #ffffff18;text-align:center;color:#9eb1a2;font-size:10px}
+@media(max-width:680px){#atlas-button{top:65px;left:10px;padding:8px 11px}.atlas-hero{grid-template-columns:1fr}.atlas-map-art{min-height:120px}.atlas-region-grid{grid-template-columns:repeat(2,1fr)}.atlas-detail{grid-template-columns:1fr}.atlas-state-list{grid-template-columns:repeat(2,1fr)}.atlas-header p{max-width:260px}}
+
+
+/* v1.7 — flight look-around and quick home navigation */
+#home-button{position:fixed;top:74px;right:18px;z-index:26;border:1px solid #e4c98caa;border-radius:999px;padding:10px 15px;background:linear-gradient(135deg,#68472fee,#a16d3cee);color:#fff4dc;font-size:10px;font-weight:900;letter-spacing:1px;box-shadow:0 8px 24px #10251d55;cursor:pointer;backdrop-filter:blur(12px)}
+#home-button span{display:inline-grid;place-items:center;margin-left:7px;width:19px;height:19px;border-radius:6px;background:#f0d99e;color:#50351f;font-size:10px}
+#journey-overlay{pointer-events:none!important;background:transparent!important;backdrop-filter:none!important}
+#journey-overlay .journey-card{pointer-events:none;max-width:min(410px,calc(100vw - 30px));background:rgba(10,29,24,.62);backdrop-filter:blur(5px);border-color:#e4d19a66}
+#journey-overlay .journey-view-note{color:#f7e4b3}
+@media(max-width:600px){#home-button{top:65px;right:10px;padding:8px 11px;font-size:9px}}
+
+
+/* v1.8 — unstack HUD actions away from the region/time/discovery labels */
+#atlas-button{position:fixed;top:auto;left:18px;bottom:22px;z-index:30}
+#home-button{position:fixed;top:auto;right:18px;bottom:22px;z-index:30}
+#hotbar{bottom:82px}
+@media(max-width:600px){
+ #atlas-button{left:10px;bottom:14px;padding:8px 10px}
+ #home-button{right:10px;bottom:14px;padding:8px 10px}
+ #hotbar{bottom:72px;gap:4px;padding:6px}
+ .slot{width:48px;height:48px}
+}
+/* Passenger window styling: restrained so the scenery stays the hero. */
+#journey-overlay .journey-card{top:14px;max-width:min(380px,calc(100vw - 32px));padding:10px 14px}
+#journey-overlay .journey-card h2{font-size:15px}
+#journey-overlay .journey-card p{font-size:9px}
+
+
+/* v1.9 — practical Jammu navigation and food economy */
+#jammu-map-button{position:fixed;top:158px;right:22px;z-index:28;border:1px solid #d8c17f99;border-radius:999px;padding:10px 14px;background:linear-gradient(135deg,#173d32ee,#244e40ee);color:#fff1c9;font-size:10px;font-weight:900;letter-spacing:.8px;cursor:pointer;backdrop-filter:blur(10px)}
+#jammu-map-button span{display:inline-grid;place-items:center;margin-left:6px;width:18px;height:18px;border-radius:5px;background:#f0d99e;color:#294638}
+#wallet-balance{position:fixed;top:112px;right:22px;z-index:27;padding:9px 14px;border:1px solid #e2c88799;border-radius:999px;background:#102c22df;color:#f5dda0;font-size:13px;font-weight:900;box-shadow:0 6px 20px #0003}
+#food-shop-panel,#jammu-map-panel{position:fixed;inset:0;z-index:1800;overflow:auto;display:grid;place-items:center;padding:20px;background:#061711c9;backdrop-filter:blur(8px);font-family:Inter,system-ui,sans-serif;color:#f8f2df}
+.food-shop-card,.jammu-map-card{position:relative;width:min(590px,100%);max-height:92vh;overflow:auto;padding:26px;border:1px solid #dfc47c88;border-radius:22px;background:linear-gradient(145deg,#183b30,#10271f);box-shadow:0 24px 80px #0008}
+.food-shop-close,.jammu-map-close{position:absolute;right:18px;top:16px;width:36px;height:36px;border-radius:50%;border:1px solid #d9c68c88;background:#ffffff0b;color:#fff;font-size:24px;cursor:pointer}
+.food-kicker,.jammu-map-card header small{font-size:9px;letter-spacing:1.8px;color:#e4c87d;font-weight:900}
+.food-shop-card h2,.jammu-map-card h2{font:30px Georgia,serif;color:#fff0d1;margin:9px 42px 4px 0}
+.food-shop-card p,.jammu-map-card header p{margin:0 0 16px;color:#b9cabc;font-size:12px}
+.food-wallet{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:#e1c27a18;color:#d9c99f;font-size:10px;letter-spacing:1px}
+.food-wallet b{font-size:18px;color:#f6df9d;letter-spacing:0}
+.food-menu{display:grid;gap:9px;margin-top:14px}
+.food-menu-item{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;padding:13px;border:1px solid #ffffff19;border-radius:12px;background:#ffffff08}
+.food-menu-item b{display:block;color:#fff0d3;font-size:13px}.food-menu-item small{display:block;color:#9fb5a5;font-size:10px;margin-top:4px}
+.food-menu-item strong{color:#f0d28b;font-size:13px}
+.food-menu-item button{border:0;border-radius:999px;padding:8px 13px;background:#e5ca88;color:#18372b;font-size:9px;font-weight:1000;cursor:pointer}
+.food-menu-item button:disabled{opacity:.4;cursor:not-allowed}
+.food-shop-note,.food-inventory{margin-top:13px;color:#b8c8bb;font-size:10px}
+.food-inventory{padding:10px;border-radius:9px;background:#ffffff09}
+.jammu-map-card{width:min(900px,100%)}
+.jammu-map-card header{display:flex;justify-content:space-between;align-items:flex-start}
+.map-legend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.map-legend span{padding:6px 9px;border-radius:999px;background:#ffffff0b;color:#d7dfd4;font-size:9px}
+.jammu-map-canvas{height:360px;position:relative;overflow:hidden;border-radius:16px;border:1px solid #d8c17c55;background:linear-gradient(135deg,#d8d0a0 0%,#c9c28c 45%,#a8b78b 100%)}
+.map-river{position:absolute;width:130%;height:48px;left:-10%;top:58%;background:#7cb7c0;opacity:.9;transform:rotate(-13deg);border:7px solid #d5d1a8;border-left:0;border-right:0}
+.map-road{position:absolute;background:#e8dfc5;border:2px solid #c1b58f;border-radius:999px;opacity:.95}
+.road-one{width:120%;height:26px;left:-10%;top:43%;transform:rotate(-17deg)}
+.road-two{width:24px;height:130%;left:48%;top:-15%;transform:rotate(25deg)}
+.map-district-label{position:absolute;color:#59684e;font-size:10px;letter-spacing:2px;font-weight:1000;text-shadow:0 1px 1px #fff8}
+.label-old{left:48%;top:16%}.label-gandhi{left:72%;top:72%}.label-canal{left:12%;top:62%}
+.map-pin{position:absolute;z-index:2;transform:translate(-50%,-50%);width:35px;height:35px;border:2px solid #fff;border-radius:50%;background:#244b3a;box-shadow:0 3px 10px #24362b77;font-size:16px;cursor:pointer}
+.map-pin.food{background:#a84b35}.map-pin.home{background:#3d6c54}.map-pin.travel{background:#526a8c}.map-pin.nature{background:#49836a}
+.map-north{position:absolute;right:14px;top:12px;color:#42533e;font-size:12px;font-weight:1000}
+.map-place-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+.map-place-list button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px;border:1px solid #ffffff18;border-radius:10px;background:#ffffff08;color:#fff0d1;cursor:pointer}
+.map-place-list button>span{font-size:19px}.map-place-list button div{flex:1;min-width:0}.map-place-list b{display:block;font-size:11px}.map-place-list small{display:block;color:#a8bcae;font-size:9px;margin-top:3px}
+.map-place-list em{font-style:normal;color:#e0c37b;font-size:8px;white-space:nowrap}
+.jammu-map-card footer{margin-top:13px;color:#9fb1a2;font-size:9px}
+#waypoint-guide{position:fixed;top:206px;left:50%;transform:translateX(-50%);z-index:29;padding:8px 13px;border-radius:999px;border:1px solid #e3c98088;background:#173b2ee8;color:#fff0cf;font-size:10px;font-weight:800;pointer-events:none}
+@media(max-width:650px){#jammu-map-button{top:auto;bottom:72px;right:10px;padding:8px 10px}#wallet-balance{top:112px;right:10px}.food-shop-card,.jammu-map-card{padding:18px}.map-place-list{grid-template-columns:1fr}.jammu-map-canvas{height:290px}.food-menu-item{grid-template-columns:1fr auto}.food-menu-item button{grid-column:2}}
+
+
+/* v1.11 — warm Jammu café lifestyle, music and usable seating */
+#music-button{position:fixed;top:164px;right:22px;z-index:28;border:1px solid #e2c88799;border-radius:999px;padding:9px 14px;background:linear-gradient(135deg,#4b3b58ee,#6c4c69ee);color:#fff0db;font-size:10px;font-weight:900;letter-spacing:.8px;cursor:pointer;box-shadow:0 8px 22px #0003;backdrop-filter:blur(10px)}
+#music-button.playing{background:linear-gradient(135deg,#946b42ee,#c28b50ee);color:#fff8df;box-shadow:0 0 22px #e9c47b55}
+#wallet-balance{font-variant-numeric:tabular-nums}
+#thirst{color:#aee6f0}
+.stall-job-button{width:100%;margin-top:13px;padding:12px;border:1px solid #e6c982;border-radius:12px;background:linear-gradient(110deg,#e7c77f,#f2dfa8);color:#294233;font-size:10px;font-weight:1000;letter-spacing:.8px;cursor:pointer}
+.stall-job-button:disabled{opacity:.55;cursor:default}
+.food-shop-card{background:radial-gradient(ellipse at 90% 0%,#426b52 0%,transparent 45%),linear-gradient(145deg,#1d4938,#10271f 75%);border-color:#e8d29a}
+.food-menu-item{background:linear-gradient(110deg,#ffffff0d,#ffffff04);border-color:#d9c48b25}
+.food-menu-item button{box-shadow:0 4px 12px #0002}
+@media(max-width:650px){#music-button{top:auto;right:10px;bottom:120px;padding:8px 10px}#wallet-balance{top:112px;right:10px}}
+
+
+/* v1.12 — daily-life cinematic interactions and open market district */
+#meal-picker{position:fixed;inset:0;z-index:1900;display:grid;place-items:center;padding:20px;background:#081811c9;backdrop-filter:blur(10px);color:#fff1d5;font-family:Inter,system-ui,sans-serif}
+.meal-card{position:relative;width:min(560px,100%);padding:28px;border:1px solid #e5ca8a88;border-radius:24px;background:radial-gradient(ellipse at 90% 0%,#426b52 0%,transparent 48%),linear-gradient(145deg,#1d4938,#10271f);box-shadow:0 26px 90px #0009}
+.meal-card>small{color:#e4c780;font-size:9px;font-weight:1000;letter-spacing:2px}
+.meal-card h2{font:30px Georgia,serif;margin:10px 35px 5px 0;color:#fff0d1}
+.meal-card p{color:#b9cbbd;font-size:12px;margin:0 0 18px}
+.meal-close{position:absolute;right:17px;top:17px;width:36px;height:36px;border-radius:50%;border:1px solid #d9c68c88;background:#ffffff0b;color:#fff;font-size:23px;cursor:pointer}
+.meal-choice{display:flex;align-items:center;gap:12px;width:100%;padding:13px;margin-top:9px;text-align:left;border:1px solid #ffffff1c;border-radius:13px;background:#ffffff09;color:#fff0d1;cursor:pointer}
+.meal-choice>span{font-size:23px}.meal-choice div{flex:1}.meal-choice b{display:block;font-size:13px}.meal-choice small{display:block;color:#aec3b3;font-size:10px;margin-top:4px}.meal-choice em{font-style:normal;color:#e5c77e;font-size:9px;font-weight:900}
+.meal-choice:hover{background:#e6c77c20;border-color:#e6c77c77}
+#hint{max-width:min(94vw,900px)}
+
+/* v1.13 — right-side HUD stack: wallet, map, music never overlap */
+#wallet-balance{top:104px;right:18px;min-width:108px;text-align:center}
+#jammu-map-button{top:160px;right:18px;min-width:150px;text-align:center}
+#music-button{top:216px;right:18px;min-width:150px;text-align:center}
+@media(max-width:650px){
+ #wallet-balance{top:82px;right:10px;padding:7px 10px;min-width:92px}
+ #jammu-map-button{top:130px;right:10px;padding:8px 10px;min-width:132px}
+ #music-button{top:178px;right:10px;padding:8px 10px;min-width:132px}
+}
+@media(max-height:560px){#wallet-balance{top:72px}#jammu-map-button{top:120px}#music-button{top:168px}}
+#npc-dialogue{position:fixed;inset:0;z-index:1850;display:grid;place-items:center;padding:18px;background:#071811b9;backdrop-filter:blur(7px);font-family:Inter,system-ui,sans-serif;color:#fff0d5}
+.npc-dialogue-card{position:relative;width:min(460px,100%);padding:26px;border:1px solid #e2c77f88;border-radius:22px;background:radial-gradient(ellipse at 90% 0%,#456e52,transparent 55%),linear-gradient(145deg,#1c4536,#10271f);box-shadow:0 24px 70px #0008}
+.npc-dialogue-card>small{font-size:9px;letter-spacing:1.8px;color:#e5c981;font-weight:900}
+.npc-dialogue-card h2{font:28px Georgia,serif;margin:12px 30px 10px 0}
+.npc-dialogue-card p{min-height:55px;color:#d5e0d5;font-size:14px;line-height:1.6}
+.npc-close{position:absolute;right:16px;top:15px;width:34px;height:34px;border-radius:50%;border:1px solid #fff4;background:#ffffff0c;color:#fff;font-size:22px}
+.npc-next,.npc-shop{width:100%;margin-top:9px;padding:12px;border:1px solid #e3c77e;border-radius:999px;background:#e4c77f;color:#183629;font-size:10px;font-weight:1000;letter-spacing:.8px;cursor:pointer}
+.npc-shop{background:#ffffff0b;color:#f6e6bd;border-color:#ffffff35}
+
+/* v1.14 — reliable start screen + safe responsive HUD bounds */
+html,body,#app{width:100%;max-width:100vw;overflow:hidden}
+#app{position:fixed;inset:0}
+#start-screen{z-index:10000;pointer-events:auto}
+#start-screen .panel{position:relative;z-index:10001;pointer-events:auto}
+#play{position:relative;z-index:10002;pointer-events:auto;touch-action:manipulation;min-width:220px}
+#wallet-balance,#jammu-map-button,#music-button{right:clamp(10px,1.5vw,22px);max-width:calc(100vw - 24px)}
+#jammu-map-button,#music-button{white-space:nowrap}
+@media(max-width:430px){
+ #wallet-balance,#jammu-map-button,#music-button{right:10px;font-size:9px}
+ #start-screen .panel{padding:30px 22px;width:min(94vw,510px)}
+}
+
+/* v1.15 — startup recovery and visible game canvas */
+#game{z-index:0}
+#game canvas{position:absolute;inset:0;z-index:0}
+#start-screen[hidden]{display:none!important}
+#play{pointer-events:auto;cursor:pointer}
+
+/* v1.17 — visible third-person avatar and customization wardrobe */
+#character-button{position:absolute;right:26px;top:222px;z-index:30;padding:10px 14px;border-radius:24px;background:#173d33df;color:#fff;border:1px solid #e7d28d;font-size:10px;letter-spacing:.5px;backdrop-filter:blur(10px)}
+#character-button span{display:inline-block;margin-left:7px;padding:2px 6px;border-radius:5px;background:#f0d58c;color:#20352c}
+#character-panel{position:absolute;inset:0;z-index:100;display:none;place-items:center;background:#081b17a8;backdrop-filter:blur(8px);padding:18px}
+#character-panel.open{display:grid}
+.character-card{position:relative;width:min(440px,94vw);padding:30px;background:linear-gradient(145deg,#183c31,#102820);border:1px solid #d7c17b99;border-radius:22px;box-shadow:0 25px 80px #0009}
+.character-card h2{font-family:Georgia,serif;font-size:30px;margin:6px 0 8px;color:#f4dfaa}
+.character-card p{font-size:12px;line-height:1.6;color:#d1e0d4;margin:0 0 20px}
+.character-kicker{font-size:9px;letter-spacing:2px;font-weight:900;color:#e6ca7f}
+.character-close{position:absolute;right:15px;top:15px;padding:7px 10px;background:#ffffff18;color:white;border:1px solid #ffffff44}
+.character-card label{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid #ffffff1c;font-size:12px;font-weight:700;color:#edf2e8}
+.character-card input[type=color]{width:54px;height:32px;border:0;background:transparent;cursor:pointer}
+.character-presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:17px}
+.character-presets button{padding:9px 12px;font-size:10px;background:#f0d58c;color:#20352c}
+.character-note{font-size:10px;color:#b6cbbb;margin-top:15px}
+@media(max-width:600px){#character-button{top:178px;right:12px;font-size:9px;padding:8px 10px}.character-card{padding:25px 20px}}
+
+.character-card select{width:175px;max-width:52%;padding:8px 10px;border-radius:9px;border:1px solid #d8c58b88;background:#214638;color:#fff;font:600 11px 'Inter',sans-serif}
+.character-card select option{background:#183c31;color:#fff}
+#character-button{top:266px}
+
+/* v1.19 — National India destination atlas */
+#jammu-map-button{font-size:0}
+#jammu-map-button::before{content:"🗺 MAP";font-size:10px}
+#jammu-map-button span{margin-left:8px}
+#atlas-button{display:none!important}
+.atlas-world-shell{width:min(1180px,100%)}
+.atlas-search{display:block;width:100%;margin:0 0 13px;padding:13px 15px;border:1px solid #d8c17f66;border-radius:12px;background:#0c241d;color:#fff3d8;font:500 12px Inter,system-ui,sans-serif;outline:none}
+.atlas-search:focus{border-color:#e8ca7b;box-shadow:0 0 0 3px #e8ca7b20}
+.atlas-state-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.atlas-state-card{min-height:86px;display:grid;grid-template-columns:28px 1fr;grid-template-rows:auto auto auto;align-content:center;column-gap:8px;text-align:left;padding:10px 11px;border:1px solid #ffffff16;border-radius:12px;background:linear-gradient(145deg,#ffffff0b,#ffffff04);color:#f2e8ce;cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+.atlas-state-card:hover,.atlas-state-card.selected{transform:translateY(-2px);border-color:#e5c779;background:linear-gradient(145deg,#d8bd7530,#ffffff08)}
+.atlas-state-card.state-current{border-color:#e5c77988}
+.atlas-state-icon{grid-row:1/4;align-self:center;font-size:20px}
+.atlas-state-name{font:600 12px Georgia,serif;color:#fff1d0}
+.atlas-state-card small{margin-top:4px;font-size:9px;color:#b6c8b8}
+.atlas-state-card em{margin-top:6px;font-size:7px;letter-spacing:1px;font-style:normal;font-weight:900;color:#d8bd79}
+.atlas-state-card[hidden]{display:none!important}
+.atlas-selected-detail{scroll-margin-top:20px}
+@media(max-width:850px){.atlas-state-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:580px){.atlas-state-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.atlas-state-card{min-height:78px;padding:8px}.atlas-state-name{font-size:11px}.atlas-state-card small{font-size:8px}}
+
+/* v1.20 — Jammu's warm Dogra-inspired city palette and polished market UI */
+#jammu-map-panel .jammu-map-card{width:min(760px,96vw);background:linear-gradient(145deg,#254638,#132b24 72%);border-color:#e2c98e88}
+#jammu-map-panel .jammu-map-card header{padding-bottom:14px;border-bottom:1px solid #e5d4ae22}
+#jammu-map-panel .jammu-map-card header h2{font-size:34px;letter-spacing:-.5px}
+#jammu-map-panel .map-legend span{border:1px solid #e6d3a133;background:#ffffff0b;border-radius:999px;padding:7px 10px}
+#jammu-map-panel .map-place-list button{border:1px solid #e6d3a11c;background:linear-gradient(110deg,#ffffff0a,#ffffff03);border-radius:12px;transition:.18s}
+#jammu-map-panel .map-place-list button:hover{border-color:#e4c67c;background:#d9bd7520;transform:translateY(-1px)}
+#food-shop-panel .food-shop-card{background:linear-gradient(145deg,#294c3d,#132c24 72%);border-color:#e4c98799}
+#food-shop-panel .food-menu-item{padding:13px;border:1px solid #e4d3ac22;border-radius:12px;background:#ffffff08}
+#food-shop-panel .food-menu-item button{border-radius:999px;background:linear-gradient(135deg,#e9d39b,#c49a55);color:#263c2f}
+#toast{border-color:#e4c88799;box-shadow:0 12px 34px #0005}
