@@ -220,3 +220,9 @@ Suggested Git commit: `Add task board missions and hide glitchy player avatar`
 - Existing task board, mission rewards and gameplay remain in place.
 
 Run `npm install` then `npm run dev`.
+
+
+## v1.24 — Welcome screen visual polish
+- Reworked the opening screen into a clean, responsive four-card feature layout with clear Explore, Adventure, Travel and Local Life sections.
+- Added richer card surfaces, restrained heritage colors, better spacing and a full-width enter button.
+- This update focuses on the front-end welcome/menu presentation; existing gameplay systems are retained.
