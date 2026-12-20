@@ -542,7 +542,10 @@ const explorerTasks=[
  {label:'Ride the Shimla toy train route',done:()=>discoveredLandmarks.has('Kalka–Shimla Toy Train • Himachal')},
  {label:'Explore Manali market',done:()=>discoveredLandmarks.has('Manali Mountain Market • Himachal')},
  {label:'Take in Dal Lake',done:()=>discoveredLandmarks.has('Dal Lake • Kashmir')},
- {label:'Visit a Kashmir houseboat',done:()=>discoveredLandmarks.has('Dal Lake Houseboats • Kashmir')}
+ {label:'Visit a Kashmir houseboat',done:()=>discoveredLandmarks.has('Dal Lake Houseboats • Kashmir')},
+ {label:'Find the Gateway of India in Mumbai',done:()=>discoveredLandmarks.has('Gateway of India • Mumbai')},
+ {label:'Walk along Marine Drive',done:()=>discoveredLandmarks.has('Marine Drive • Mumbai')},
+ {label:'Explore Mumbai Street Food Lane',done:()=>discoveredLandmarks.has('Mumbai Street Food Lane')}
 ];
 const missionRewards=new Set();
 const missionRewardAmount=175;
@@ -1510,6 +1513,26 @@ for(let i=0;i<5;i++)makeTraveller(274+i*5,-60,i+30);
 landmark('Amritsar Hall Bazaar',bazaarX,bazaarZ,20);
 
 
+// v1.25 — Mumbai playable coastal district: skyline, Marine Drive, Gateway-inspired landmark and local missions.
+districtGround(760,-82,190,165,new THREE.MeshStandardMaterial({color:0x8a9b87,roughness:1}));
+const mumbaiRoadMat=new THREE.MeshStandardMaterial({color:0x343b43,roughness:.96});
+districtRoad([[680,-82],[760,-82],[840,-82],[900,-82]],13);
+districtRoad([[760,-145],[760,-82],[760,-20]],10);
+districtSign(760,-153,'MUMBAI','MAHARASHTRA • CITY OF DREAMS');
+// Sea edge and Marine Drive promenade
+const seaMat=new THREE.MeshStandardMaterial({color:0x267e9c,roughness:.35,metalness:.12});
+const sea=new THREE.Mesh(new THREE.BoxGeometry(78,.35,150),seaMat);sea.position.set(850,3.1,-82);scene.add(sea);
+const promenade=new THREE.Mesh(new THREE.BoxGeometry(9,.35,145),new THREE.MeshStandardMaterial({color:0xd4c5a4,roughness:.9}));promenade.position.set(805,3.35,-82);scene.add(promenade);
+for(let i=0;i<22;i++){const lamp=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,4.2,7),indiaStone);pole.position.y=2.1;lamp.add(pole);const glow=new THREE.Mesh(new THREE.SphereGeometry(.32,8,7),new THREE.MeshStandardMaterial({color:0xffdf9a,emissive:0xffb54d,emissiveIntensity:.75}));glow.position.y=4.25;lamp.add(glow);lamp.position.set(800,3.5,-150+i*6.4);scene.add(lamp);}
+// Distinctive Mumbai skyline towers and mixed street-front shops
+const skylinePalette=[0x9fb7c4,0xd5b99b,0x8ca6a2,0xe1c5a3,0x8398ad];
+for(let i=0;i<18;i++){const x=690+(i%6)*22,z=-132+Math.floor(i/6)*20,h=18+(i*13%38),w=10+(i%3)*2;const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,11),new THREE.MeshStandardMaterial({color:skylinePalette[i%skylinePalette.length],roughness:.78}));b.position.set(x,3+h/2,z);b.castShadow=true;b.receiveShadow=true;scene.add(b);for(let floor=0;floor<Math.floor(h/4);floor++){const win=new THREE.Mesh(new THREE.BoxGeometry(w*.68,.65,.12),new THREE.MeshStandardMaterial({color:0x263b4b,metalness:.15,roughness:.4}));win.position.set(x,4+floor*3.6,z-5.56);scene.add(win);}}
+for(let i=0;i<7;i++)makeCityBuilding(700+i*15,-48,11,9,8+i%3, [0xd4b39a,0xe1c9a9,0xadc2b1,0xc7a6a0][i%4],['VADA PAV','CUTTING CHAI','BOMBAY BAZAAR','KOLI CRAFTS','STREET CAFE','CLOTH HOUSE','SOUVENIR SHOP'][i]);
+// Gateway-inspired waterfront arch monument
+const gateway=new THREE.Group();const archMat=new THREE.MeshStandardMaterial({color:0xd4bc91,roughness:.9});
+const archL=new THREE.Mesh(new THREE.BoxGeometry(5,15,4),archMat);archL.position.set(-8,7.5,0);gateway.add(archL);const archR=archL.clone();archR.position.x=8;gateway.add(archR);const archTop=new THREE.Mesh(new THREE.BoxGeometry(21,4,4),archMat);archTop.position.y=15;gateway.add(archTop);const archInner=new THREE.Mesh(new THREE.BoxGeometry(9,9,.6),new THREE.MeshStandardMaterial({color:0x344a4c}));archInner.position.set(0,7,2.05);gateway.add(archInner);for(let i=0;i<4;i++){const turret=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.5,2.2,8),indiaGold);turret.position.set(-8+i*5.3,17,0);gateway.add(turret);}gateway.position.set(820,3.2,-30);scene.add(gateway);landmark('Gateway of India • Mumbai',820,-30,24);
+landmark('Marine Drive • Mumbai',805,-82,22);landmark('Mumbai Street Food Lane',742,-48,20);landmark('Mumbai Skyline Viewpoint',735,-120,24);
+
 // National travel network: Jammu, Punjab, Delhi, Rajasthan, Himachal and Kashmir.
 let currentRegion='Jammu',travelTicket=null,travelPanel=null,travelBusy=false;
 let ticketPurchased=false,issuedTicket=null;
@@ -1582,7 +1605,7 @@ function createDestinationHub(item){
  destinationHubLabels.push({name:item.name,key:item.key,x,z});
 }
 indiaDestinationCatalog.forEach(item=>{
- if(!['Jammu','Punjab','Delhi','Rajasthan','Himachal Pradesh','Jammu & Kashmir'].includes(item.name))createDestinationHub(item);
+ if(!['Jammu','Punjab','Delhi','Rajasthan','Himachal Pradesh','Jammu & Kashmir','Maharashtra'].includes(item.name))createDestinationHub(item);
 });
 
 function showTravelPanel(preferredDestination=null){
@@ -1612,7 +1635,7 @@ function showTravelPanel(preferredDestination=null){
  travelPanel.querySelector('#ticket-status').textContent=`Selected ${travelTicket} for ${from} → ${to}. Purchase your ticket.`;
  travelPanel.querySelector('#buy-ticket').disabled=false;});
  travelPanel.querySelector('#buy-ticket').onclick=()=>{if(!travelTicket||ticketPurchased)return;ticketPurchased=true;
- const fares={Bus:'₹180',Train:'₹260',Flight:'₹1,450'},codes={Jammu:'JMU',Punjab:'ASR',Delhi:'DEL',Rajasthan:'JAI',Himachal:'SML',Kashmir:'SXR'};
+ const fares={Bus:'₹180',Train:'₹260',Flight:'₹1,450'},codes={Jammu:'JMU',Punjab:'ASR',Delhi:'DEL',Rajasthan:'JAI',Himachal:'SML',Kashmir:'SXR',Maharashtra:'BOM'};
  const routeCode=name=>codes[name]||(String(name).replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'IND');
  issuedTicket={mode:travelTicket,from,to,seat:travelTicket==='Flight'?'14A':travelTicket==='Train'?'S2-36':'12',fare:fares[travelTicket],id:`MI-${routeCode(from)}-${routeCode(to)}-0428`};
  travelPanel.querySelector('#ticket-status').textContent='✓ Payment accepted • Your ticket is ready.';
@@ -1729,7 +1752,7 @@ function beginTrip(){
  requestAnimationFrame(animateJourney);
 }
 function nearbyTravelDesk(){
-  const desks={Jammu:jammuDesk,Punjab:punjabDesk,Delhi:regionalTicketDesks[0],Rajasthan:regionalTicketDesks[1],Himachal:regionalTicketDesks[2],Kashmir:regionalTicketDesks[3]};
+  const desks={Jammu:jammuDesk,Punjab:punjabDesk,Delhi:regionalTicketDesks[0],Rajasthan:regionalTicketDesks[1],Himachal:regionalTicketDesks[2],Kashmir:regionalTicketDesks[3],Maharashtra:regionalTicketDesks[0]};
   const desk=desks[currentRegion]||jammuDesk;
   return Math.hypot(camera.position.x-desk.position.x,camera.position.z-desk.position.z)<34;
 }
@@ -2616,7 +2639,7 @@ document.addEventListener('mousemove',e=>{
 
 // v1.6 — India Atlas: six playable regions, with the wider national state catalogue.
 const indiaStates=[
-['Andhra Pradesh','Coming soon'],['Arunachal Pradesh','Coming soon'],['Assam','Coming soon'],['Bihar','Coming soon'],['Chhattisgarh','Coming soon'],['Goa','Coming soon'],['Gujarat','Coming soon'],['Haryana','Coming soon'],['Himachal Pradesh','Playable'],['Jharkhand','Coming soon'],['Karnataka','Coming soon'],['Kerala','Coming soon'],['Madhya Pradesh','Coming soon'],['Maharashtra','Coming soon'],['Manipur','Coming soon'],['Meghalaya','Coming soon'],['Mizoram','Coming soon'],['Nagaland','Coming soon'],['Odisha','Coming soon'],['Punjab','Playable'],['Rajasthan','Playable'],['Sikkim','Coming soon'],['Tamil Nadu','Coming soon'],['Telangana','Coming soon'],['Tripura','Coming soon'],['Uttar Pradesh','Coming soon'],['Uttarakhand','Coming soon'],['West Bengal','Coming soon'],['Delhi','Playable'],['Jammu & Kashmir','Playable'],['Ladakh','Coming soon']];
+['Andhra Pradesh','Coming soon'],['Arunachal Pradesh','Coming soon'],['Assam','Coming soon'],['Bihar','Coming soon'],['Chhattisgarh','Coming soon'],['Goa','Coming soon'],['Gujarat','Coming soon'],['Haryana','Coming soon'],['Himachal Pradesh','Playable'],['Jharkhand','Coming soon'],['Karnataka','Coming soon'],['Kerala','Coming soon'],['Madhya Pradesh','Coming soon'],['Maharashtra','Playable'],['Manipur','Coming soon'],['Meghalaya','Coming soon'],['Mizoram','Coming soon'],['Nagaland','Coming soon'],['Odisha','Coming soon'],['Punjab','Playable'],['Rajasthan','Playable'],['Sikkim','Coming soon'],['Tamil Nadu','Coming soon'],['Telangana','Coming soon'],['Tripura','Coming soon'],['Uttar Pradesh','Coming soon'],['Uttarakhand','Coming soon'],['West Bengal','Coming soon'],['Delhi','Playable'],['Jammu & Kashmir','Playable'],['Ladakh','Coming soon']];
 const regionAtlas={
  Jammu:{tag:'THE CITY OF TEMPLES',food:'Rajma Chawal • Kaladi Kulcha',festival:'Lohri • Bahu Mela',vibe:'Temple lanes, foothills and lakes'},
  Punjab:{tag:'THE LAND OF FIVE RIVERS',food:'Amritsari Kulcha • Chole',festival:'Baisakhi • Lohri',vibe:'Golden sarovar, bazaars and fields'},
@@ -2629,7 +2652,7 @@ function openIndiaAtlas(){
  const existing=document.getElementById('india-atlas');if(existing){existing.remove();return;}
  if(document.pointerLockElement)document.exitPointerLock();
  const panel=document.createElement('div');panel.id='india-atlas';
- const featured=['Jammu','Punjab','Delhi','Rajasthan','Himachal','Kashmir'];
+ const featured=['Jammu','Punjab','Delhi','Rajasthan','Himachal','Kashmir','Maharashtra'];
  const getItem=key=>indiaDestinationCatalog.find(d=>d.key===key)||indiaDestinationCatalog.find(d=>d.name===key);
  let selected=getItem(currentRegion)||getItem('Jammu');
  const iconFor=name=>name==='Jammu'?'🏡':['Delhi','Chandigarh'].includes(name)?'🏙️':['Jammu & Kashmir','Ladakh','Himachal Pradesh','Uttarakhand','Sikkim','Arunachal Pradesh'].includes(name)?'🏔️':['Goa','Kerala','Andaman and Nicobar Islands','Lakshadweep','Puducherry'].includes(name)?'🌊':'📍';

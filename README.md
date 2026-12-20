@@ -226,3 +226,13 @@ Run `npm install` then `npm run dev`.
 - Reworked the opening screen into a clean, responsive four-card feature layout with clear Explore, Adventure, Travel and Local Life sections.
 - Added richer card surfaces, restrained heritage colors, better spacing and a full-width enter button.
 - This update focuses on the front-end welcome/menu presentation; existing gameplay systems are retained.
+
+## v1.25 — Mumbai Coastal Adventure
+- Added Maharashtra/Mumbai as a detailed destination in the national travel network (Mumbai Central arrival).
+- Built a new coastal Mumbai-inspired district with Marine Drive promenade, blue sea edge, waterfront lamps, skyline towers, street-front shops and a Gateway of India-inspired arch landmark.
+- Added discoverable landmarks and Explorer Journal missions for the Gateway of India, Marine Drive and Mumbai Street Food Lane.
+- Maharashtra is now marked as a playable featured world in the India Atlas.
+- Jaipur's existing Hawa Mahal, Amber Fort, Pink City Bazaar and desert safari environments remain in place.
+- This is a stylized voxel-inspired game environment, not an exact geographic or architectural replica.
+
+Suggested Git commit: `Add playable Mumbai coastal district and missions`
