@@ -188,3 +188,15 @@ Note: This is a game simulation. The travel scenery and ticketing are stylized, 
 - Added new Jammu map waypoints and journal challenges for the new places.
 - Refined the Jammu map, food-shop and toast UI styling with warmer heritage colours.
 - Kept the national India map and existing ticket travel system intact.
+
+
+## v1.21 — Jammu Explorer Missions & Rewards
+- Explorer Journal challenges can now be claimed after completion.
+- Each completed mission awards ₹175 in-game money once.
+- Claim buttons prevent duplicate payouts and update the displayed money balance.
+- Existing v1.20 Jammu environment, national map, travel, home and gameplay preserved.
+
+## Commit this update
+`git add .`
+`git commit -m "Add explorer mission rewards"`
+`git push`

@@ -418,3 +418,9 @@ html,body,#app{width:100%;max-width:100vw;overflow:hidden}
 #food-shop-panel .food-menu-item{padding:13px;border:1px solid #e4d3ac22;border-radius:12px;background:#ffffff08}
 #food-shop-panel .food-menu-item button{border-radius:999px;background:linear-gradient(135deg,#e9d39b,#c49a55);color:#263c2f}
 #toast{border-color:#e4c88799;box-shadow:0 12px 34px #0005}
+
+/* v1.21 Explorer mission reward buttons */
+#explorer-journal .mission-claim{margin-left:auto;flex-shrink:0;border:1px solid #dfc27d;background:linear-gradient(135deg,#ead39a,#c79b54);color:#203b2c;border-radius:999px;padding:7px 12px;font-weight:800;font-size:11px;cursor:pointer;letter-spacing:.3px}
+#explorer-journal .mission-claim:disabled{background:#314d3e;color:#b9d0bc;border-color:#52715d;cursor:default}
+#explorer-journal .journal-task{gap:10px;align-items:center}
+#explorer-journal #journal-count{border-top:1px solid #dfc27d44;padding-top:12px;color:#e8d7ad;font-weight:700}

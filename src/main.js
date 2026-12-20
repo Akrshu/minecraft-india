@@ -544,13 +544,16 @@ const explorerTasks=[
  {label:'Take in Dal Lake',done:()=>discoveredLandmarks.has('Dal Lake • Kashmir')},
  {label:'Visit a Kashmir houseboat',done:()=>discoveredLandmarks.has('Dal Lake Houseboats • Kashmir')}
 ];
+const missionRewards=new Set();
+const missionRewardAmount=175;
 const journal=document.createElement('div');journal.id='explorer-journal';
 journal.innerHTML='<button id="journal-close">×</button><h2>🇮🇳 India Explorer Journal</h2><p>Complete these challenges as you explore.</p><div id="journal-task-list"></div><div id="journal-count"></div>';
 document.querySelector('#app').appendChild(journal);
 function refreshJournal(){
  const list=journal.querySelector('#journal-task-list');
- list.innerHTML=explorerTasks.map(t=>`<div class="journal-task ${t.done()?'completed':''}"><span>${t.done()?'☑':'◯'}</span><label>${t.label}</label></div>`).join('');
- journal.querySelector('#journal-count').textContent=`${explorerTasks.filter(t=>t.done()).length} / ${explorerTasks.length} challenges completed`;
+ list.innerHTML=explorerTasks.map((t,i)=>{const done=t.done(),claimed=missionRewards.has(i);return `<div class="journal-task ${done?'completed':''}"><span>${done?'☑':'◯'}</span><label>${t.label}</label>${done?`<button class="mission-claim" data-mission="${i}" ${claimed?'disabled':''}>${claimed?'CLAIMED':'CLAIM ₹'+missionRewardAmount}</button>`:''}</div>`;}).join('');
+ list.querySelectorAll('.mission-claim:not(:disabled)').forEach(btn=>btn.onclick=()=>{const i=Number(btn.dataset.mission);if(missionRewards.has(i)||!explorerTasks[i].done())return;missionRewards.add(i);player.money+=missionRewardAmount;refreshJournal();toast(`Mission reward +₹${missionRewardAmount}! Balance: ₹${player.money}`);});
+ journal.querySelector('#journal-count').textContent=`${explorerTasks.filter(t=>t.done()).length} / ${explorerTasks.length} challenges completed • Rewards claimed: ${missionRewards.size} • ₹${player.money}`;
 }
 journal.querySelector('#journal-close').onclick=()=>journal.classList.remove('open');
 document.addEventListener('keydown',e=>{
