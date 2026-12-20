@@ -200,3 +200,23 @@ Note: This is a game simulation. The travel scenery and ticketing are stylized, 
 `git add .`
 `git commit -m "Add explorer mission rewards"`
 `git push`
+
+
+## v1.22 — Task Board & First-Person Cleanup
+
+- Added a dedicated Task Board (press **T** or use the 📋 Task Board HUD button).
+- Added five mission goals with live completion checks and one-time cash rewards: Jammu heritage, shopkeeper job, Mansar Lake boat ride, Punjab/Golden Temple trip, and landmark collection.
+- Claiming a completed task adds its reward to the wallet and updates the task board.
+- Removed the visible player avatar from the game view to avoid character-rendering glitches; the game now stays in first-person.
+- Kept the existing Explorer Journal and mission rewards.
+
+Suggested Git commit: `Add task board missions and hide glitchy player avatar`
+
+
+## v1.23 — Visual polish & first-person default
+
+- Refined the HUD, hotbar, toast messages, start screen and panels with a calmer premium glass/heritage palette, softer borders, spacing and shadows.
+- First-person view is now the default so the glitch-prone avatar is not visible while exploring. Press V if you want to switch view later.
+- Existing task board, mission rewards and gameplay remain in place.
+
+Run `npm install` then `npm run dev`.

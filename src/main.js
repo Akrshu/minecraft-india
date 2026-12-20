@@ -556,9 +556,30 @@ function refreshJournal(){
  journal.querySelector('#journal-count').textContent=`${explorerTasks.filter(t=>t.done()).length} / ${explorerTasks.length} challenges completed • Rewards claimed: ${missionRewards.size} • ₹${player.money}`;
 }
 journal.querySelector('#journal-close').onclick=()=>journal.classList.remove('open');
+
+// ===================== PLAYABLE TASK BOARD =====================
+const taskBoard=document.createElement('section');taskBoard.id='task-board';
+taskBoard.innerHTML=`<button id="task-board-close" aria-label="Close tasks">×</button><div class="task-kicker">INDIA ADVENTURE • YOUR NEXT GOALS</div><h2>📋 Task Board</h2><p>Complete missions, earn cash, and unlock your next adventure.</p><div id="task-board-cards"></div><footer id="task-board-footer"></footer>`;
+document.querySelector('#app').appendChild(taskBoard);
+const boardTasks=[
+ {title:'Jammu Heritage Hunter',desc:'Discover Raghunath Temple or Bahu Fort.',check:()=>discoveredLandmarks.has('Raghunath Temple')||discoveredLandmarks.has('Bahu Fort & Bawe Wali Mata'),reward:300},
+ {title:'Market Helper',desc:'Complete a shopkeeper job at a market stall.',check:()=>player.completedStallJobs.length>0,reward:250},
+ {title:'Lake Day',desc:'Take a boat ride at Mansar Lake.',check:()=>boatRideCompleted,reward:350},
+ {title:'Punjab Road Trip',desc:'Travel to Punjab and discover the Golden Temple.',check:()=>currentRegion==='Punjab'&&discoveredLandmarks.has('Golden Temple • Punjab'),reward:500},
+ {title:'Landmark Collector',desc:'Discover any 5 named landmarks across India.',check:()=>discoveredLandmarks.size>=5,reward:400}
+];
+const boardClaims=new Set();
+function refreshTaskBoard(){
+ const cards=taskBoard.querySelector('#task-board-cards');
+ cards.innerHTML=boardTasks.map((t,i)=>{const done=t.check(),claimed=boardClaims.has(i);return `<article class="board-task ${done?'task-done':''}"><div class="board-task-icon">${done?'✓':'🎯'}</div><div class="board-task-copy"><strong>${t.title}</strong><span>${t.desc}</span><small>${done?'MISSION COMPLETE':'MISSION IN PROGRESS'} • REWARD ₹${t.reward}</small></div><button class="board-claim" data-task="${i}" ${!done||claimed?'disabled':''}>${claimed?'CLAIMED':done?'CLAIM REWARD':'LOCKED'}</button></article>`;}).join('');
+ cards.querySelectorAll('.board-claim:not(:disabled)').forEach(btn=>btn.onclick=()=>{const i=Number(btn.dataset.task);if(boardClaims.has(i)||!boardTasks[i].check())return;boardClaims.add(i);player.money+=boardTasks[i].reward;updateWallet();refreshTaskBoard();toast(`🎉 ${boardTasks[i].title}: +₹${boardTasks[i].reward}`);});
+ taskBoard.querySelector('#task-board-footer').textContent=`${boardTasks.filter(t=>t.check()).length}/${boardTasks.length} missions complete • ₹${player.money} wallet • Rewards claimed ${boardClaims.size}`;
+}
+taskBoard.querySelector('#task-board-close').onclick=()=>taskBoard.classList.remove('open');
+document.querySelector('#task-board-button')?.addEventListener('click',()=>{taskBoard.classList.toggle('open');refreshTaskBoard();if(document.pointerLockElement)document.exitPointerLock();});
 document.addEventListener('keydown',e=>{
   if(e.code==='KeyV'&&!e.repeat&&!travelBusy&&!drivingCar&&!boating){thirdPerson=!thirdPerson;toast(thirdPerson?'👤 Third-person view':'👁 First-person view');}
-  if(e.code==='KeyC'&&!e.repeat){openCharacterPanel(!characterPanel?.classList.contains('open'));}if(e.code==='KeyJ'&&started&&!travelBusy){journal.classList.toggle('open');refreshJournal();}});
+  if(e.code==='KeyJ'&&started&&!travelBusy){journal.classList.toggle('open');refreshJournal();}if(e.code==='KeyT'&&started&&!travelBusy){taskBoard.classList.toggle('open');refreshTaskBoard();if(document.pointerLockElement)document.exitPointerLock();}});
 
 function updateLake(dt,time){
   mansarMat.uniforms.uTime.value=time;
@@ -2334,11 +2355,11 @@ const zzzTexture=new THREE.CanvasTexture(zzzCanvas);
 const sleepZzz=new THREE.Sprite(new THREE.SpriteMaterial({map:zzzTexture,transparent:true,depthWrite:false}));
 sleepZzz.scale.set(1.35,.68,1);sleepZzz.visible=false;scene.add(sleepZzz);
 
-playerAvatar.visible=true;scene.add(playerAvatar);
-let thirdPerson=true;
+playerAvatar.visible=false;scene.add(playerAvatar); // Avatar hidden by request: first-person world only, avoids buggy character rendering.
+let thirdPerson=false;
 
-const characterPanel=document.getElementById('character-panel');
-const characterButton=document.getElementById('character-button');
+const characterPanel=null;
+const characterButton=null;
 function setAvatarColor(material,inputId){const input=document.getElementById(inputId);if(input)material.color.set(input.value);}
 function applyCharacterColors(){
  setAvatarColor(avatarSkin,'skin-color');setAvatarColor(avatarHair,'hair-color');
@@ -2376,7 +2397,7 @@ document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('cl
 }));
 
 let playerAction='idle',actionTimer=null,sleepCameraReturn=null,actionCameraQuaternion=null;
-function showAvatarAt(x,y,z,rotation=0){playerAvatar.position.set(x,y,z);playerAvatar.rotation.y=rotation;playerAvatar.visible=true;}
+function showAvatarAt(x,y,z,rotation=0){playerAvatar.position.set(x,y,z);playerAvatar.rotation.y=rotation;playerAvatar.visible=false;}
 function hideAvatar(){playerAvatar.visible=false;playerAction='idle';}
 function resetAvatarPose(){
  playerAvatar.rotation.set(0,0,0);
