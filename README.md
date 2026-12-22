@@ -267,3 +267,9 @@ Suggested Git commit: `Add playable Mumbai coastal district and missions`
 - Farm panel tracks animal goods, and the existing sell-harvest action also sells animal goods for rupees.
 - Controls: F farm panel, P plant, K water, H harvest, G feed nearby animal, N talk to farmer.
 - Note: These are stylized prototype game systems; persistence across browser reloads and full animal care simulation are not implemented yet.
+
+## v1.33 — Train window camera clipping fix
+- Hides the opaque train mesh during the simulated passenger journey so the camera cannot get trapped inside dark interior geometry.
+- Moves the train passenger camera to a side-window viewpoint, slightly elevated and angled forward across the scenery.
+- Restores the train model after arrival.
+- JavaScript syntax checked; live browser playtest not performed.

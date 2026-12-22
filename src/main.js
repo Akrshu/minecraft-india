@@ -1732,9 +1732,10 @@ function beginTrip(){
  if(!ticketPurchased||!issuedTicket||travelBusy)return;travelBusy=true;
  const mode=issuedTicket.mode,vehicle=mode==='Bus'?busGroup:mode==='Train'?trainGroup:planeGroup;
  const origin=travelRegions[issuedTicket.from],dest=travelRegions[issuedTicket.to];
+ const trainWasVisible=trainGroup.visible;
  const startPos=new THREE.Vector3(origin.x,mode==='Flight'?24:3,origin.z),destinationPos=new THREE.Vector3(dest.x,mode==='Flight'?24:3,dest.z);
  const routeDirection=new THREE.Vector3(dest.x-origin.x,0,dest.z-origin.z).normalize();
- vehicle.position.copy(startPos);if(mode==='Train'){vehicle.rotation.y=Math.atan2(-routeDirection.x,-routeDirection.z);vehicle.position.y=-.18;}if(mode==='Bus'){vehicle.rotation.y=Math.atan2(-routeDirection.x,-routeDirection.z);}if(mode==='Flight'){fuselage.visible=false;wings.visible=false;tail.visible=false;}
+ vehicle.position.copy(startPos);if(mode==='Train'){vehicle.rotation.y=Math.atan2(-routeDirection.x,-routeDirection.z);vehicle.position.y=-.18;trainGroup.visible=false;}if(mode==='Bus'){vehicle.rotation.y=Math.atan2(-routeDirection.x,-routeDirection.z);}if(mode==='Flight'){fuselage.visible=false;wings.visible=false;tail.visible=false;}
  const overlay=document.createElement('div');overlay.id='journey-overlay';
  overlay.innerHTML=`<div class="journey-card flight-card"><div class="journey-hud-top"><span>${mode==='Flight'?'✈️':mode==='Train'?'🚆':'🚌'} ${mode.toUpperCase()}</span><span>WINDOW VIEW</span></div>
  <h2>${issuedTicket.from} → ${issuedTicket.to}</h2><p>Seat ${issuedTicket.seat} • ${issuedTicket.id}</p>
@@ -1814,6 +1815,13 @@ function beginTrip(){
      const desired=vehicle.position.clone().add(windowSide).add(new THREE.Vector3(0,2.1,0));
      camera.position.lerp(desired,.28);
      camera.rotation.set(journeyPitchControl,journeyYawControl,0);
+   }else if(mode==='Train'){
+     // Passenger window camera: keep it outside opaque train mesh and aim diagonally forward across the countryside.
+     const windowSide=sideDirection.clone().multiplyScalar(4.2);
+     const desired=vehicle.position.clone().add(windowSide).add(routeDirection.clone().multiplyScalar(2.5)).add(new THREE.Vector3(0,4.2,0));
+     camera.position.lerp(desired,.24);
+     const viewTarget=vehicle.position.clone().add(windowSide.clone().multiplyScalar(2.8)).add(routeDirection.clone().multiplyScalar(24)).add(new THREE.Vector3(0,1.8,0));
+     camera.lookAt(viewTarget);
    }else{
      const desired=vehicle.position.clone().add(new THREE.Vector3(0,2.3,1.05));
      camera.position.lerp(desired,.42);
@@ -1834,7 +1842,7 @@ function beginTrip(){
  landingCity.forEach(b=>{b.visible=t>.68;});
  journeyClouds.forEach((c,i)=>{const drift=(t*180);c.position.set(vehicle.position.x+routeDirection.x*((i/48-.5)*220-drift)+sideDirection.x*((i%4-1.5)*19),14+(i%5)*5,vehicle.position.z+routeDirection.z*((i/48-.5)*220-drift)+sideDirection.z*((i%4-1.5)*19));});
  passengerView();if(elapsed<duration)requestAnimationFrame(animateJourney);else arrive();};
- function arrive(){journeyCameraActive=false;scenery.forEach(o=>scene.remove(o.g));journeyClouds.forEach(c=>scene.remove(c));landingCity.forEach(b=>scene.remove(b));railway.forEach(g=>scene.remove(g));if(mode==='Flight'){camera.remove(cabinWindow);}if(mode==='Flight'){fuselage.visible=true;wings.visible=true;tail.visible=true;}
+ function arrive(){journeyCameraActive=false;if(mode==='Train')trainGroup.visible=trainWasVisible;scenery.forEach(o=>scene.remove(o.g));journeyClouds.forEach(c=>scene.remove(c));landingCity.forEach(b=>scene.remove(b));railway.forEach(g=>scene.remove(g));if(mode==='Flight'){camera.remove(cabinWindow);}if(mode==='Flight'){fuselage.visible=true;wings.visible=true;tail.visible=true;}
  currentRegion=issuedTicket.to;vehicle.position.copy(destinationPos);camera.position.set(dest.x+10,heightAt(Math.round(dest.x+10),Math.round(dest.z+9))+2.2,dest.z+9);yaw=Math.PI/4;
  ownCar.position.set(dest.x-4,3,dest.z+24);camera.rotation.set(pitch,yaw,0);
  const hud=document.querySelector('#region');if(hud)hud.textContent=`📍 ${currentRegion.toUpperCase()} • ${travelRegions[currentRegion].heading}`;
