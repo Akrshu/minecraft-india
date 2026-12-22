@@ -1734,7 +1734,7 @@ function beginTrip(){
  const origin=travelRegions[issuedTicket.from],dest=travelRegions[issuedTicket.to];
  const startPos=new THREE.Vector3(origin.x,mode==='Flight'?24:3,origin.z),destinationPos=new THREE.Vector3(dest.x,mode==='Flight'?24:3,dest.z);
  const routeDirection=new THREE.Vector3(dest.x-origin.x,0,dest.z-origin.z).normalize();
- vehicle.position.copy(startPos);if(mode==='Flight'){fuselage.visible=false;wings.visible=false;tail.visible=false;}
+ vehicle.position.copy(startPos);if(mode==='Train'){vehicle.rotation.y=Math.atan2(-routeDirection.x,-routeDirection.z);vehicle.position.y=-.18;}if(mode==='Bus'){vehicle.rotation.y=Math.atan2(-routeDirection.x,-routeDirection.z);}if(mode==='Flight'){fuselage.visible=false;wings.visible=false;tail.visible=false;}
  const overlay=document.createElement('div');overlay.id='journey-overlay';
  overlay.innerHTML=`<div class="journey-card flight-card"><div class="journey-hud-top"><span>${mode==='Flight'?'✈️':mode==='Train'?'🚆':'🚌'} ${mode.toUpperCase()}</span><span>WINDOW VIEW</span></div>
  <h2>${issuedTicket.from} → ${issuedTicket.to}</h2><p>Seat ${issuedTicket.seat} • ${issuedTicket.id}</p>
@@ -1743,6 +1743,17 @@ function beginTrip(){
  document.body.appendChild(overlay);
  const duration=mode==='Flight'?22000:mode==='Train'?25000:21000,departure=mode==='Flight'?2600:1900,start=performance.now();
  const scenery=[],treeMat=new THREE.MeshStandardMaterial({color:0x397348}),trunkMat=new THREE.MeshStandardMaterial({color:0x765039});
+ const railway=[];
+ if(mode==='Train'){
+   const railGroup=new THREE.Group();scene.add(railGroup);railway.push(railGroup);
+   const ballastMat=new THREE.MeshStandardMaterial({color:0x69665e,roughness:1}),sleeperMat=new THREE.MeshStandardMaterial({color:0x4c382b,roughness:1}),railMat=new THREE.MeshStandardMaterial({color:0x9da5a7,metalness:.72,roughness:.28});
+   const totalDistance=Math.max(120,startPos.distanceTo(destinationPos));
+   const railYaw=Math.atan2(-routeDirection.x,-routeDirection.z);railGroup.rotation.y=railYaw;
+   const ballast=new THREE.Mesh(new THREE.BoxGeometry(3.5,.22,totalDistance+50),ballastMat);ballast.position.set(0,-.05,-totalDistance/2);railGroup.add(ballast);
+   for(let d=-18;d<=totalDistance+18;d+=1.8){const sleeper=new THREE.Mesh(new THREE.BoxGeometry(3.15,.16,.62),sleeperMat);sleeper.position.set(0,.08,-d);railGroup.add(sleeper);}
+   for(const side of [-.78,.78]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,.24,totalDistance+50),railMat);rail.position.set(side,.24,-totalDistance/2);railGroup.add(rail);}
+   railGroup.position.set(startPos.x,0,startPos.z);
+ }
  const fieldMats=[0xd6b34c,0x6f9b45,0x9aa64c,0x4f8c62].map(c=>new THREE.MeshStandardMaterial({color:c}));
  const houseMats=[0xd8b88b,0xc97855,0xd7d4c5,0x9c9c7b].map(c=>new THREE.MeshStandardMaterial({color:c}));
  function block(g,x,y,z,sx,sy,sz,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);m.position.set(x,y,z);g.add(m);}
@@ -1812,17 +1823,18 @@ function beginTrip(){
  const animateJourney=()=>{const elapsed=performance.now()-start,t=Math.min(1,Math.max(0,(elapsed-departure)/(duration-departure)));
  if(elapsed<departure){vehicle.position.copy(startPos);overlay.querySelector('small').textContent='Please take your seat. Departure soon…';}
  else{const x=startPos.x+(destinationPos.x-startPos.x)*t,z=startPos.z+(destinationPos.z-startPos.z)*t;
- vehicle.position.set(x,mode==='Flight'?24+Math.sin(t*Math.PI)*13:3+Math.sin(t*Math.PI)*.25,z);
+ vehicle.position.set(x,mode==='Flight'?24+Math.sin(t*Math.PI)*13:mode==='Train'?.0+Math.sin(t*Math.PI)*.06:3+Math.sin(t*Math.PI)*.25,z);
+ if(mode==='Train'){railway[0].position.set(startPos.x+routeDirection.x*t*startPos.distanceTo(destinationPos),0,startPos.z+routeDirection.z*t*startPos.distanceTo(destinationPos));}
  const msgs=mode==='Flight'?['Take-off complete • North India below','Cruising above rivers, fields and city lights','Captain: Look outside for the mountain views','Beginning our descent']
  :mode==='Train'?['Train rolling past mustard fields and villages','Crossing a river bridge • Keep watching the window','Small towns and green farmland ahead','Approaching the destination station']
  :['Road trip through villages and open fields','Passing farms, roadside dhabas and small towns','Beautiful hills and river crossings ahead','Approaching the bus terminal'];
  overlay.querySelector('small').textContent=msgs[Math.min(3,Math.floor(t*4))];
- overlay.querySelector('.journey-view-note').textContent=mode==='Flight'?'Aerial view • clouds • rivers • city grids':mode==='Train'?'Window view • fields • stations • village life':'Window view • farms • dhabas • roadside towns';}
+ overlay.querySelector('.journey-view-note').textContent=mode==='Flight'?'Aerial view • clouds • rivers • city grids':mode==='Train'?'Window view • proper rails • sleepers • stations • village life':'Window view • farms • dhabas • roadside towns';}
  scenery.forEach(o=>o.g.position.set(vehicle.position.x+routeDirection.x*(o.along-t*170)+sideDirection.x*(o.side+Math.sin(t*5+o.along)*1.2),mode==='Flight'?-8:0,vehicle.position.z+routeDirection.z*(o.along-t*170)+sideDirection.z*(o.side+Math.sin(t*5+o.along)*1.2)));
  landingCity.forEach(b=>{b.visible=t>.68;});
  journeyClouds.forEach((c,i)=>{const drift=(t*180);c.position.set(vehicle.position.x+routeDirection.x*((i/48-.5)*220-drift)+sideDirection.x*((i%4-1.5)*19),14+(i%5)*5,vehicle.position.z+routeDirection.z*((i/48-.5)*220-drift)+sideDirection.z*((i%4-1.5)*19));});
  passengerView();if(elapsed<duration)requestAnimationFrame(animateJourney);else arrive();};
- function arrive(){journeyCameraActive=false;scenery.forEach(o=>scene.remove(o.g));journeyClouds.forEach(c=>scene.remove(c));landingCity.forEach(b=>scene.remove(b));if(mode==='Flight'){camera.remove(cabinWindow);}if(mode==='Flight'){fuselage.visible=true;wings.visible=true;tail.visible=true;}
+ function arrive(){journeyCameraActive=false;scenery.forEach(o=>scene.remove(o.g));journeyClouds.forEach(c=>scene.remove(c));landingCity.forEach(b=>scene.remove(b));railway.forEach(g=>scene.remove(g));if(mode==='Flight'){camera.remove(cabinWindow);}if(mode==='Flight'){fuselage.visible=true;wings.visible=true;tail.visible=true;}
  currentRegion=issuedTicket.to;vehicle.position.copy(destinationPos);camera.position.set(dest.x+10,heightAt(Math.round(dest.x+10),Math.round(dest.z+9))+2.2,dest.z+9);yaw=Math.PI/4;
  ownCar.position.set(dest.x-4,3,dest.z+24);camera.rotation.set(pitch,yaw,0);
  const hud=document.querySelector('#region');if(hud)hud.textContent=`📍 ${currentRegion.toUpperCase()} • ${travelRegions[currentRegion].heading}`;
