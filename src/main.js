@@ -579,9 +579,43 @@ function refreshTaskBoard(){
  taskBoard.querySelector('#task-board-footer').textContent=`${boardTasks.filter(t=>t.check()).length}/${boardTasks.length} missions complete • ₹${player.money} wallet • Rewards claimed ${boardClaims.size}`;
 }
 taskBoard.querySelector('#task-board-close').onclick=()=>taskBoard.classList.remove('open');
+
+// ===================== SANDBOX CRAFTING LOOP (v1.27) =====================
+const craftingPanel=document.createElement('section');craftingPanel.id='crafting-panel';
+craftingPanel.innerHTML=`<button id="craft-close" aria-label="Close crafting">×</button><div class="task-kicker">SURVIVAL • COLLECT • CREATE</div><h2>🛠️ Crafting Bench</h2><p>Mine blocks, gather materials, and turn them into useful building supplies and gear.</p><div id="craft-recipes"></div><footer id="craft-footer"></footer>`;
+document.querySelector('#app').appendChild(craftingPanel);
+const craftRecipes=[
+ {name:'Plank Bundle',icon:'🪵',desc:'Turn timber into extra building blocks.',cost:{wood:3},gain:{wood:6},item:'Plank Bundle'},
+ {name:'Brick Bundle',icon:'🧱',desc:'Shape stone into a small brick supply.',cost:{stone:4},gain:{brick:3},item:'Brick Bundle'},
+ {name:'Farm Starter Kit',icon:'🌱',desc:'A starter kit for your future farm plot.',cost:{grass:5,wood:2},gain:{},item:'Farm Starter Kit'},
+ {name:'Crafting Bench',icon:'🔨',desc:'Unlock a crafted workstation for your sandbox journey.',cost:{wood:5,stone:2},gain:{},item:'Crafting Bench'},
+ {name:'Explorer Supply Pack',icon:'🎒',desc:'Prepare a small pack for your next trip.',cost:{wood:2,brick:2},gain:{},item:'Explorer Supply Pack'}
+];
+function refreshCrafting(){
+ const list=craftingPanel.querySelector('#craft-recipes');
+ list.innerHTML=craftRecipes.map((r,i)=>{const can=Object.entries(r.cost).every(([k,v])=>(inventory[k]||0)>=v);const cost=Object.entries(r.cost).map(([k,v])=>`${icons[k]||k} ${v}`).join(' • ');return `<article class="craft-recipe"><div class="craft-icon">${r.icon}</div><div class="craft-copy"><strong>${r.name}</strong><span>${r.desc}</span><small>REQUIRES ${cost}</small></div><button data-craft="${i}" ${can?'':'disabled'}>${can?'CRAFT':'NEED MATERIALS'}</button></article>`;}).join('');
+ list.querySelectorAll('[data-craft]').forEach(btn=>btn.onclick=()=>{const r=craftRecipes[Number(btn.dataset.craft)];if(!Object.entries(r.cost).every(([k,v])=>(inventory[k]||0)>=v)){refreshCrafting();return;}Object.entries(r.cost).forEach(([k,v])=>inventory[k]-=v);Object.entries(r.gain).forEach(([k,v])=>inventory[k]=(inventory[k]||0)+v);player.inventory.push(r.item);drawHotbar();refreshCrafting();craftingPanel.querySelector('#craft-footer').textContent=`Crafted: ${player.inventory.filter(x=>craftRecipes.some(r=>r.item===x)).join(', ')}`;toast(`✨ Crafted ${r.item}!`);});
+ craftingPanel.querySelector('#craft-footer').textContent=`Materials: 🟩 Grass ${inventory.grass} • 🟫 Dirt ${inventory.dirt} • 🪨 Stone ${inventory.stone} • 🪵 Wood ${inventory.wood} • 🧱 Brick ${inventory.brick}`;
+}
+craftingPanel.querySelector('#craft-close').onclick=()=>craftingPanel.classList.remove('open');
+
+
+// ===================== v1.28 FARMING, DAILY GOALS & PLAYER PROGRESSION =====================
+const farmPanel=document.createElement('section');farmPanel.id='farm-panel';
+farmPanel.innerHTML=`<button id="farm-close" aria-label="Close farm">×</button><div class="task-kicker">INDIAN SANDBOX LIFE • GROW • EARN • LEVEL UP</div><h2>🌾 Your Farm & Daily Goals</h2><p>Buy seeds, plant a plot, let your crops grow, then harvest and sell them. Complete goals to earn XP and rupees.</p><div class="farm-stats" id="farm-stats"></div><div class="farm-plots" id="farm-plots"></div><div class="farm-actions"><button id="farm-buy-seeds">🌱 Buy 3 seed packets • ₹150</button><button id="farm-sell-crops">🧺 Sell harvested crops</button></div><div class="farm-goals" id="farm-goals"></div><footer id="farm-footer">Press F to open your farm • crops take 45 seconds to grow</footer>`;
+document.querySelector('#app').appendChild(farmPanel);
+let farmSeeds=0,farmCrops=0,farmXP=0;const farmPlots=[{state:'empty',plantedAt:0},{state:'empty',plantedAt:0},{state:'empty',plantedAt:0}];
+const farmGoals=[{name:'First harvest',desc:'Harvest crops from any plot',reward:200,done:false},{name:'Market seller',desc:'Sell at least 3 crops',reward:300,done:false},{name:'Green fingers',desc:'Plant seeds in all 3 plots',reward:150,done:false}];
+function farmLevel(){return Math.floor(farmXP/250)+1}
+function refreshFarm(){const now=Date.now();farmPlots.forEach(p=>{if(p.state==='growing'&&now-p.plantedAt>=45000)p.state='ready'});farmPanel.querySelector('#farm-stats').innerHTML=`<span>💰 Wallet <b>₹${player.money}</b></span><span>🌱 Seeds <b>${farmSeeds}</b></span><span>🥕 Crops <b>${farmCrops}</b></span><span>⭐ Level <b>${farmLevel()}</b> • ${farmXP} XP</span>`;farmPanel.querySelector('#farm-plots').innerHTML=farmPlots.map((p,i)=>`<article class="farm-plot"><div class="farm-visual">${p.state==='empty'?'🟫':p.state==='growing'?'🌱':'🌾'}</div><div><b>Farm Plot ${i+1}</b><small>${p.state==='empty'?'Empty soil':p.state==='growing'?'Growing • '+Math.max(0,Math.ceil((45000-(now-p.plantedAt))/1000))+'s left':'Ready to harvest!'}</small></div><button data-plot="${i}" ${p.state==='empty'&&farmSeeds<1||p.state==='growing'?'disabled':''}>${p.state==='empty'?'PLANT':p.state==='growing'?'GROWING':'HARVEST'}</button></article>`).join('');farmPanel.querySelectorAll('[data-plot]').forEach(b=>b.onclick=()=>{const p=farmPlots[Number(b.dataset.plot)];if(p.state==='empty'&&farmSeeds>0){farmSeeds--;p.state='growing';p.plantedAt=Date.now();if(farmPlots.every(x=>x.state!=='empty')&&!farmGoals[2].done){farmGoals[2].done=true;player.money+=farmGoals[2].reward;farmXP+=50;updateWallet();toast('🌱 All plots planted! Green Fingers goal +₹150 +50 XP')}else toast('🌱 Seeds planted! Come back after they grow.')}else if(p.state==='ready'){p.state='empty';farmCrops+=2;farmXP+=50;if(!farmGoals[0].done){farmGoals[0].done=true;player.money+=farmGoals[0].reward;farmXP+=50;updateWallet();toast('🏆 First Harvest goal! +₹200 +50 XP')}else toast('🌾 Harvest collected! +2 crops • +50 XP')}refreshFarm()});farmPanel.querySelector('#farm-goals').innerHTML=`<h3>Today's goals</h3>`+farmGoals.map(g=>`<div class="farm-goal"><span>${g.done?'✅':'🎯'} <b>${g.name}</b><small>${g.desc}</small></span><em>${g.done?'CLAIMED':'₹'+g.reward+' • XP'}</em></div>`).join('');}
+farmPanel.querySelector('#farm-buy-seeds').onclick=()=>{if(player.money<150){toast('Not enough rupees for seeds!');return}player.money-=150;farmSeeds+=3;updateWallet();refreshFarm();toast('🌱 3 seed packets added to your farm bag')};
+farmPanel.querySelector('#farm-sell-crops').onclick=()=>{if(farmCrops<3){toast('Harvest at least 3 crops before selling!');return}const sold=farmCrops;farmCrops=0;player.money+=sold*100;farmXP+=sold*25;updateWallet();if(!farmGoals[1].done&&sold>=3){farmGoals[1].done=true;player.money+=farmGoals[1].reward;farmXP+=75;toast('🏆 Market Seller goal complete! Bonus ₹300 + 75 XP')}refreshFarm();toast(`🧺 Sold ${sold} crops for ₹${sold*100}`)};
+farmPanel.querySelector('#farm-close').onclick=()=>farmPanel.classList.remove('open');
+function openFarm(){farmPanel.classList.toggle('open');refreshFarm();if(document.pointerLockElement)document.exitPointerLock()}
+
 document.querySelector('#task-board-button')?.addEventListener('click',()=>{taskBoard.classList.toggle('open');refreshTaskBoard();if(document.pointerLockElement)document.exitPointerLock();});
 document.addEventListener('keydown',e=>{
-  if(e.code==='KeyV'&&!e.repeat&&!travelBusy&&!drivingCar&&!boating){thirdPerson=!thirdPerson;toast(thirdPerson?'👤 Third-person view':'👁 First-person view');}
+  if(e.code==='KeyF'&&started&&!travelBusy){openFarm();return;}if(e.code==='KeyV'&&!e.repeat&&!travelBusy&&!drivingCar&&!boating){thirdPerson=!thirdPerson;toast(thirdPerson?'👤 Third-person view':'👁 First-person view');}
   if(e.code==='KeyJ'&&started&&!travelBusy){journal.classList.toggle('open');refreshJournal();}if(e.code==='KeyT'&&started&&!travelBusy){taskBoard.classList.toggle('open');refreshTaskBoard();if(document.pointerLockElement)document.exitPointerLock();}});
 
 function updateLake(dt,time){
@@ -2703,6 +2737,7 @@ document.addEventListener('keydown',e=>{
   if(travelBusy){e.preventDefault();return;}
   if(e.code.startsWith('Digit')){const n=Number(e.code.slice(5))-1;if(slots[n]){selected=slots[n];drawHotbar();}}
   if(e.code==='Space'&&!travelBusy&&player.onGround){player.velocity.y=8.2;player.onGround=false;}
+  if(e.code==='KeyC'&&started&&!travelBusy){craftingPanel.classList.toggle('open');refreshCrafting();if(document.pointerLockElement)document.exitPointerLock();return;}
   if(e.code==='KeyM'&&started&&!travelBusy){openIndiaAtlas();return;}
   if(e.code==='KeyK'&&started&&!travelBusy){openIndiaAtlas();return;}
   if(e.code==='KeyH'&&started&&!travelBusy){goHomeNow();return;}

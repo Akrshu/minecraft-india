@@ -492,3 +492,52 @@ button:hover{filter:brightness(1.1);transform:translateY(-2px);box-shadow:0 12px
 .play-arrow{float:right;font-size:18px;line-height:12px}
 .panel .controls-note{text-align:center;color:#9db4a4;font-size:10px;margin-top:15px}
 @media(max-width:560px){#start-screen{padding:12px}.panel{padding:23px 17px}.welcome-grid{grid-template-columns:1fr;gap:8px}.welcome-tile{min-height:92px;padding:12px}.tile-art{width:48px;height:48px;flex-basis:48px;font-size:23px}.panel h1{font-size:32px}.panel .intro{font-size:12px}}
+
+/* v1.26 Authentic World & HUD Polish — cleaner hierarchy, less screen clutter */
+:root{--hud-ink:#f7f8f3;--hud-glass:rgba(18,30,27,.76);--hud-line:rgba(255,255,255,.18);--hud-gold:#e9c879}
+.brand{top:20px;left:22px;font-size:16px;letter-spacing:1.2px;text-shadow:0 3px 14px rgba(0,0,0,.6);max-width:230px}
+.brand small{font-size:10px;opacity:.82;letter-spacing:.25px}
+.stats{top:18px;right:20px;gap:12px;font-size:15px;filter:drop-shadow(0 3px 8px #102019);align-items:center}
+#region,#clock-label,#discoveries,#travel-hint{background:var(--hud-glass);border:1px solid var(--hud-line);backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.12);border-radius:999px;padding:8px 12px;letter-spacing:.15px}
+#region{top:66px;left:22px;font-size:11px;font-weight:800}
+#clock-label{top:111px;left:22px;font-size:10px}
+#discoveries{top:151px;left:22px;font-size:10px}
+#travel-hint{top:191px;left:22px;font-size:10px;max-width:290px;line-height:1.35;border-radius:12px}
+#crosshair{font-size:19px;opacity:.85}
+#hotbar{bottom:72px;gap:6px;padding:7px;background:rgba(12,22,19,.78);border:1px solid rgba(255,255,255,.22);border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.22);backdrop-filter:blur(16px)}
+.slot{width:51px;height:51px;border-radius:10px;background:rgba(29,45,38,.86);border-color:rgba(255,255,255,.17)}
+.slot.selected{border-color:#f0d17b;box-shadow:0 0 0 2px rgba(18,32,26,.7),0 7px 20px #0004}
+#hint{bottom:15px;max-width:min(760px,94vw);white-space:normal;text-align:center;line-height:1.5;padding:9px 15px;border-radius:13px;background:rgba(13,24,20,.78);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px);font-size:10px;letter-spacing:.1px;box-shadow:0 8px 25px rgba(0,0,0,.16)}
+#toast{top:20px;max-width:90vw;border-radius:14px;background:rgba(16,31,25,.92);backdrop-filter:blur(14px)}
+button{border-radius:12px;letter-spacing:.35px}
+.panel{border-radius:24px;background:rgba(15,34,27,.94);border-color:rgba(231,207,146,.34);box-shadow:0 30px 100px rgba(0,0,0,.45)}
+.travel-card,.journey-card{border-radius:22px;background:linear-gradient(145deg,rgba(25,57,45,.98),rgba(12,30,24,.98));border-color:rgba(231,207,146,.3)}
+@media(max-width:700px){
+ .brand{left:12px;top:10px;font-size:11px;max-width:150px}
+ .brand small{font-size:8px}
+ .stats{top:10px;right:10px;gap:5px;font-size:11px}
+ #region{left:12px;top:43px;font-size:9px;padding:6px 9px}
+ #clock-label{left:12px;top:79px;font-size:9px;padding:6px 9px}
+ #discoveries{left:12px;top:112px;font-size:8px;padding:6px 9px}
+ #travel-hint{left:12px;top:145px;font-size:8px;padding:6px 9px;max-width:calc(100vw - 24px)}
+ #hotbar{bottom:64px;gap:4px;padding:5px;border-radius:12px}
+ .slot{width:40px;height:40px;border-radius:8px}
+ .block-icon{font-size:20px}
+ #hint{bottom:7px;font-size:8px;padding:7px 10px;max-width:96vw}
+}
+
+/* v1.27 Sandbox crafting: consistent compact survival panel */
+#crafting-panel{position:absolute;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,92vw);max-height:82vh;overflow:auto;padding:26px;border:1px solid rgba(231,207,146,.34);border-radius:24px;background:rgba(15,34,27,.96);color:#f7f8f3;box-shadow:0 30px 100px rgba(0,0,0,.55);backdrop-filter:blur(18px);display:none}
+#crafting-panel.open{display:block}
+#crafting-panel h2{margin:5px 0 8px;font-size:25px}
+#crafting-panel p{color:#b9c9bd;font-size:13px;line-height:1.5;margin:0 0 18px}
+#craft-close{position:absolute;right:14px;top:12px;width:34px;height:34px;border:1px solid #ffffff30;background:#ffffff12;color:#fff;font-size:22px}
+.craft-recipe{display:flex;align-items:center;gap:12px;padding:12px;margin:8px 0;border:1px solid #ffffff20;border-radius:14px;background:linear-gradient(110deg,#ffffff0c,#ffffff03)}
+.craft-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:#e9c87920;font-size:23px}
+.craft-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.craft-copy strong{font-size:13px}.craft-copy span{font-size:11px;color:#bdcbbf}.craft-copy small{font-size:9px;color:#e9c879;letter-spacing:.5px}
+.craft-recipe button{font-size:9px;padding:9px 11px;white-space:nowrap}.craft-recipe button:disabled{opacity:.42;cursor:not-allowed}
+#craft-footer{margin-top:14px;padding:10px 12px;border-radius:10px;background:#ffffff0b;color:#c4d2c8;font-size:10px;line-height:1.6}
+@media(max-width:560px){#crafting-panel{padding:20px 14px;width:94vw}.craft-recipe{gap:8px;padding:9px}.craft-icon{width:34px;height:34px;flex-basis:34px;font-size:19px}.craft-copy span{font-size:9px}.craft-recipe button{font-size:8px;padding:7px}}
+
+/* v1.28 — Farm life, harvest loop and daily goal panel */
+#farm-panel{position:absolute;z-index:32;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,94vw);max-height:84vh;overflow:auto;padding:26px;border:1px solid rgba(174,220,151,.32);border-radius:24px;background:rgba(17,37,27,.97);color:#f5f8ef;box-shadow:0 30px 100px #0009;backdrop-filter:blur(18px);display:none}#farm-panel.open{display:block}#farm-panel h2{margin:6px 0 8px;font-size:25px}#farm-panel p{color:#bdcbbb;font-size:13px;line-height:1.55}#farm-close{position:absolute;right:14px;top:12px;width:34px;height:34px;background:#ffffff12;color:white;border:1px solid #ffffff30;font-size:22px}.farm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}.farm-stats span{padding:10px;border-radius:12px;background:#ffffff0b;color:#b9c9b8;font-size:10px}.farm-stats b{display:block;color:#f4d68b;font-size:14px;margin-top:5px}.farm-plot{display:flex;align-items:center;gap:12px;padding:11px;margin:8px 0;border:1px solid #ffffff1c;border-radius:14px;background:#ffffff08}.farm-visual{width:42px;height:42px;display:grid;place-items:center;background:#8f6d3b20;border-radius:12px;font-size:25px}.farm-plot>div:nth-child(2){flex:1;display:flex;flex-direction:column;gap:4px}.farm-plot small,.farm-goal small{display:block;color:#b9c8b9;font-size:11px;margin-top:4px}.farm-plot button{font-size:10px;padding:9px 12px}.farm-plot button:disabled{opacity:.4}.farm-actions{display:flex;gap:10px;margin:14px 0}.farm-actions button{flex:1}.farm-goals{margin-top:18px}.farm-goals h3{font-size:15px}.farm-goal{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border-radius:12px;background:#ffffff09;margin:7px 0}.farm-goal em{font-size:10px;color:#e8ca86;font-style:normal;white-space:nowrap}@media(max-width:560px){.farm-stats{grid-template-columns:repeat(2,1fr)}#farm-panel{padding:20px 14px}.farm-actions{flex-direction:column}.farm-plot{gap:8px}.farm-plot button{padding:7px;font-size:8px}}

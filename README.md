@@ -236,3 +236,17 @@ Run `npm install` then `npm run dev`.
 - This is a stylized voxel-inspired game environment, not an exact geographic or architectural replica.
 
 Suggested Git commit: `Add playable Mumbai coastal district and missions`
+
+## v1.26 — Authentic World & HUD Polish
+- Refined the in-game HUD with a consistent glass-panel style, improved spacing, smaller visual footprint and more readable hierarchy.
+- Tightened region, clock, discoveries and travel hint badges so they feel like one interface instead of scattered boxes.
+- Refined hotbar slots, crosshair, toast and game panels for a more polished adventure-game presentation.
+- Added responsive layout refinements for smaller screens while preserving existing gameplay, maps, travel, missions and the Mumbai expansion.
+- Based on v1.25 Mumbai Adventure Expansion.
+
+## v1.27 — Sandbox Crafting & Resource Loop
+- Added a Crafting Bench panel (press `C`) with resource-based recipes.
+- Mine existing world blocks and use collected wood, stone, grass and brick to craft Plank Bundles, Brick Bundles, a Farm Starter Kit, Crafting Bench and Explorer Supply Pack.
+- Crafting consumes materials, adds crafted items to the player's inventory, updates the hotbar/material display and shows a crafting confirmation.
+- Keeps existing world, travel, missions, HUD polish and game interactions intact.
+- Validation: JavaScript syntax and ZIP archive integrity checked; no live browser playtest performed.
