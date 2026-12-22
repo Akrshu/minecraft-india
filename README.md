@@ -250,3 +250,11 @@ Suggested Git commit: `Add playable Mumbai coastal district and missions`
 - Crafting consumes materials, adds crafted items to the player's inventory, updates the hotbar/material display and shows a crafting confirmation.
 - Keeps existing world, travel, missions, HUD polish and game interactions intact.
 - Validation: JavaScript syntax and ZIP archive integrity checked; no live browser playtest performed.
+
+## v1.29 — Physical Farming in the World
+- Added visible soil patches as Three.js world objects placed a few blocks in front of the player.
+- Buy 3 seed packets for ₹150 from the Farm panel (`F`), then press `P` while looking toward a clear spot to plant a visible patch in the world.
+- Planted crops visually progress through seedling, growing and mature stages over time.
+- Walk within 4 blocks of a mature patch and press `H` to harvest 5 crops and earn 100 XP.
+- Farm panel now explains the physical farming controls. Existing panel-based goals and crop selling remain available.
+- Validation: JavaScript syntax and ZIP archive integrity checked; no live browser playtest performed.
