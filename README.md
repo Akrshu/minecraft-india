@@ -258,3 +258,12 @@ Suggested Git commit: `Add playable Mumbai coastal district and missions`
 - Walk within 4 blocks of a mature patch and press `H` to harvest 5 crops and earn 100 XP.
 - Farm panel now explains the physical farming controls. Existing panel-based goals and crop selling remain available.
 - Validation: JavaScript syntax and ZIP archive integrity checked; no live browser playtest performed.
+
+## v1.31 — Living Village & Animal Life
+- Added a small Jammu village farm paddock with a farmhouse/shed, fenced enclosure and water trough.
+- Added visible roaming cows and chickens with simple wandering movement.
+- Added a farmer NPC; press N nearby for a welcome reward and farming guidance.
+- Feed nearby animals with G using one crop or seed; cows provide milk goods and chickens provide egg goods.
+- Farm panel tracks animal goods, and the existing sell-harvest action also sells animal goods for rupees.
+- Controls: F farm panel, P plant, K water, H harvest, G feed nearby animal, N talk to farmer.
+- Note: These are stylized prototype game systems; persistence across browser reloads and full animal care simulation are not implemented yet.
