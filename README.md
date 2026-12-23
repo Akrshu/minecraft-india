@@ -323,3 +323,9 @@ Suggested Git commit: `Add living village farming guide and planting feedback`
 - Panel changes styling when you are within five blocks of the paddock.
 - Press M for the full schematic live map when needed.
 - Validation: JavaScript syntax and ZIP integrity checked; browser gameplay not independently play-tested.
+
+
+## v1.40 — Village Animal Visual Upgrade
+- Reworked cow and chicken models from blocky placeholder shapes into layered low-poly silhouettes with body, head, muzzle, ears, horns, eyes, legs, tail and udder details; chickens get wings, beak, comb and feet.
+- Added natural coat patches and softer proportions while keeping the existing feeding, roaming and farm systems.
+- Validation: source syntax and ZIP integrity checked; browser visual playtest not independently performed.
