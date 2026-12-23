@@ -2830,13 +2830,42 @@ function openIndiaAtlas(){
 
 document.querySelector('#atlas-button')?.addEventListener('click',openIndiaAtlas);
 
+
+// v1.38 hotfix: reliable live Jammu map overlay (M), separate from pause/atlas controls.
+let liveMapPanel=null, liveMapCanvas=null;
+function toggleJammuLiveMap(){
+ if(liveMapPanel){liveMapPanel.remove();liveMapPanel=null;return;}
+ liveMapPanel=document.createElement('section');liveMapPanel.id='live-map-panel';liveMapPanel.className='open';
+ liveMapPanel.innerHTML=`<button id="live-map-close" aria-label="Close map">×</button><div class="map-eyebrow">JAMMU VALLEY • LIVE WAYFINDER</div><h2>Find the village paddock 🐄</h2><p>Your marker moves with you. The gold marker shows the farmhouse and animal paddock.</p><div class="map-frame"><canvas id="jammu-live-map-canvas" width="420" height="420"></canvas><div class="map-north">N ↑</div></div><div class="map-legend"><span><i class="map-dot you"></i> You</span><span><i class="map-dot farm"></i> Paddock / cows</span></div><div class="map-directions"><strong id="jammu-map-distance">Calculating…</strong><span id="jammu-map-bearing">Move toward the gold marker.</span></div><small>Map is a schematic guide, not a real-world GPS map. Press M or × to close.</small>`;
+ document.body.appendChild(liveMapPanel);liveMapCanvas=liveMapPanel.querySelector('canvas');
+ liveMapPanel.querySelector('#live-map-close').onclick=()=>{liveMapPanel.remove();liveMapPanel=null;};
+ drawJammuLiveMap();
+}
+function drawJammuLiveMap(){
+ if(!liveMapPanel||!liveMapCanvas)return;const c=liveMapCanvas.getContext('2d'),w=420,h=420;
+ c.clearRect(0,0,w,h);c.fillStyle='#d8c99d';c.fillRect(0,0,w,h);
+ c.strokeStyle='#a4b18a';c.lineWidth=2;for(let i=0;i<7;i++){c.beginPath();c.moveTo(0,45+i*58);c.bezierCurveTo(130,15+i*58,260,85+i*45,420,35+i*55);c.stroke();}
+ c.strokeStyle='#789a9a';c.lineWidth=16;c.beginPath();c.moveTo(20,350);c.bezierCurveTo(120,280,180,330,250,205);c.bezierCurveTo(300,140,355,165,400,60);c.stroke();
+ c.strokeStyle='#e9dfc2';c.lineWidth=5;c.beginPath();c.moveTo(35,65);c.lineTo(375,355);c.moveTo(45,370);c.lineTo(370,55);c.stroke();
+ const px=camera.position.x,pz=camera.position.z,fx=82,fz=28;
+ const mapX=(x)=>Math.max(18,Math.min(402,210+x*1.75)),mapY=(z)=>Math.max(18,Math.min(402,210+z*1.75));
+ const ax=mapX(px),ay=mapY(pz),bx=mapX(fx),by=mapY(fz);
+ c.strokeStyle='#755d38';c.setLineDash([7,6]);c.lineWidth=3;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();c.setLineDash([]);
+ c.fillStyle='#b68a2f';c.beginPath();c.arc(bx,by,12,0,Math.PI*2);c.fill();c.fillStyle='#fff1bf';c.font='bold 17px sans-serif';c.textAlign='center';c.fillText('🐄',bx,by+6);
+ c.fillStyle='#1987c7';c.beginPath();c.arc(ax,ay,10,0,Math.PI*2);c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.stroke();
+ const dx=fx-px,dz=fz-pz,dist=Math.hypot(dx,dz),bearing=(Math.atan2(dx,-dz)*180/Math.PI+360)%360;
+ const compass=['N','NE','E','SE','S','SW','W','NW'][Math.round(bearing/45)%8];
+ liveMapPanel.querySelector('#jammu-map-distance').textContent=`${dist.toFixed(1)} blocks to paddock`;
+ liveMapPanel.querySelector('#jammu-map-bearing').textContent=`Head ${compass} • target X 82, Z 28 • blue dot is your live position`;
+}
+
 document.addEventListener('keydown',e=>{
   keys[e.code]=true;
   if(travelBusy){e.preventDefault();return;}
   if(e.code.startsWith('Digit')){const n=Number(e.code.slice(5))-1;if(slots[n]){selected=slots[n];drawHotbar();}}
   if(e.code==='Space'&&!travelBusy&&player.onGround){player.velocity.y=8.2;player.onGround=false;}
   if(e.code==='KeyC'&&started&&!travelBusy){craftingPanel.classList.toggle('open');refreshCrafting();if(document.pointerLockElement)document.exitPointerLock();return;}
-  if(e.code==='KeyM'&&started&&!travelBusy){openIndiaAtlas();return;}
+  if(e.code==='KeyM'&&started&&!travelBusy){e.preventDefault();e.stopPropagation();toggleJammuLiveMap();return;}
   if(e.code==='KeyK'&&started&&!travelBusy){openIndiaAtlas();return;}
   if(e.code==='KeyH'&&started&&!travelBusy){goHomeNow();return;}
   if(e.code==='KeyR'&&started&&!travelBusy){setWeather(weatherMode==='clear'?'rain':'clear');weatherTimer=0;}
@@ -2983,6 +3012,6 @@ if(playerAction!=='sleep'&&!characterPanel?.classList.contains('open')){
   if(player.hunger===0){damageTimer+=dt;if(damageTimer>14){damageTimer=0;player.health=Math.max(0,player.health-1);updateStats();if(player.health===0){player.health=5;player.hunger=5;camera.position.set(spawn.x,heightAt(spawn.x,spawn.z)+player.height+.55,spawn.z);updateStats();toast('You rested at the valley camp and recovered.');}}}
 }
 const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);const elapsed=clock.elapsedTime;update(dt);updateAmbient(dt,elapsed);updateLake(dt,elapsed);updateSky(elapsed);updateWorldFarm();updateVillageAnimals();renderer.render(scene,camera);}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);const elapsed=clock.elapsedTime;update(dt);updateAmbient(dt,elapsed);updateLake(dt,elapsed);updateSky(elapsed);updateWorldFarm();updateVillageAnimals();drawJammuLiveMap();renderer.render(scene,camera);}
 animate();
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});

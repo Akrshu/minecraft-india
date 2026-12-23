@@ -309,3 +309,9 @@ Suggested Git commit: `Add living village farming guide and planting feedback`
 - Live distance and compass bearing update while you move, with a stylized route and visual map legend.
 - Paddock landmarks: small farmhouse/shed, wooden fenced enclosure, and blue water trough. Use **G** while close to a cow or chicken to feed it (requires a crop or seed in stock).
 - Map is a schematic navigation aid for this prototype—not a full rendered satellite/road map.
+
+## v1.38 — Live Map M-Key Hotfix
+- Fixed the M-key action so it opens a dedicated Jammu live wayfinder overlay instead of the India travel atlas.
+- Map overlay is toggled by M or the close button and does not pause the Three.js render loop.
+- Live blue player marker, gold paddock/cow marker, approximate block distance and compass direction update during gameplay.
+- Schematic map is a guide rather than a GPS-accurate street map.
