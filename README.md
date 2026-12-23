@@ -300,3 +300,12 @@ Suggested Git commit: `Add living village farming guide and planting feedback`
 - Contracts require the right farm inventory, consume delivered stock, and pay in-game rupees plus farming XP.
 - The board shows stock requirements, ready/in-progress state, completed orders, and rewards. Use **F** for farm inventory and **B** for the job board.
 - This is a compact gameplay prototype; orders are managed through the board UI rather than a fully voiced/animated shopkeeper scene. Progress may reset on reload.
+
+
+## v1.37 — Live Jammu Explorer Map & Paddock Finder
+
+- Added a live top-down Jammu Valley map overlay, toggled with **M**.
+- Blue marker shows your current position; golden cow marker points to the animal paddock/farm shed at world coordinates X 82, Z 28.
+- Live distance and compass bearing update while you move, with a stylized route and visual map legend.
+- Paddock landmarks: small farmhouse/shed, wooden fenced enclosure, and blue water trough. Use **G** while close to a cow or chicken to feed it (requires a crop or seed in stock).
+- Map is a schematic navigation aid for this prototype—not a full rendered satellite/road map.
