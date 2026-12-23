@@ -1745,6 +1745,9 @@ function beginTrip(){
  const duration=mode==='Flight'?22000:mode==='Train'?25000:21000,departure=mode==='Flight'?2600:1900,start=performance.now();
  const scenery=[],treeMat=new THREE.MeshStandardMaterial({color:0x397348}),trunkMat=new THREE.MeshStandardMaterial({color:0x765039});
  const railway=[];
+ // Train travel temporarily switches to a dedicated rail corridor instead of showing the city map underneath.
+ const savedSceneVisibility=scene.children.map(o=>({o,visible:o.visible}));
+ if(mode==='Train'){scene.children.forEach(o=>{if(!(o.isLight||o===trainGroup||o===busGroup||o===planeGroup))o.visible=false;});}
  if(mode==='Train'){
    const railGroup=new THREE.Group();scene.add(railGroup);railway.push(railGroup);
    const ballastMat=new THREE.MeshStandardMaterial({color:0x69665e,roughness:1}),sleeperMat=new THREE.MeshStandardMaterial({color:0x4c382b,roughness:1}),railMat=new THREE.MeshStandardMaterial({color:0x9da5a7,metalness:.72,roughness:.28});
@@ -1754,6 +1757,10 @@ function beginTrip(){
    for(let d=-18;d<=totalDistance+18;d+=1.8){const sleeper=new THREE.Mesh(new THREE.BoxGeometry(3.15,.16,.62),sleeperMat);sleeper.position.set(0,.08,-d);railGroup.add(sleeper);}
    for(const side of [-.78,.78]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,.24,totalDistance+50),railMat);rail.position.set(side,.24,-totalDistance/2);railGroup.add(rail);}
    railGroup.position.set(startPos.x,0,startPos.z);
+   // Continuous land corridor, green fields, distant village blocks and trackside trees along the route.
+   const corridorMat=new THREE.MeshStandardMaterial({color:0x729b4e,roughness:1}),fieldMat=new THREE.MeshStandardMaterial({color:0x9bb45d,roughness:1}),villageMat=new THREE.MeshStandardMaterial({color:0xcbb18b,roughness:1}),roofMat=new THREE.MeshStandardMaterial({color:0x8d5540,roughness:1});
+   const corridor=new THREE.Mesh(new THREE.BoxGeometry(34,.35,totalDistance+70),corridorMat);corridor.position.set(0,-.35,-totalDistance/2);railGroup.add(corridor);
+   for(let d=20;d<totalDistance;d+=48){for(const side of [-1,1]){const field=new THREE.Mesh(new THREE.BoxGeometry(24,.18,36),fieldMat);field.position.set(side*20,-.12,-d);railGroup.add(field);if(d%96<25){const house=new THREE.Mesh(new THREE.BoxGeometry(5,3.4,5),villageMat);house.position.set(side*34,1.65,-d-8);railGroup.add(house);const roof=new THREE.Mesh(new THREE.ConeGeometry(4,1.8,4),roofMat);roof.position.set(side*34,4.2,-d-8);roof.rotation.y=Math.PI/4;railGroup.add(roof);}const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,3,6),trunkMat);trunk.position.set(side*13,1.5,-d);railGroup.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.7,7,6),treeMat);crown.position.set(side*13,3.6,-d);railGroup.add(crown);}}
  }
  const fieldMats=[0xd6b34c,0x6f9b45,0x9aa64c,0x4f8c62].map(c=>new THREE.MeshStandardMaterial({color:c}));
  const houseMats=[0xd8b88b,0xc97855,0xd7d4c5,0x9c9c7b].map(c=>new THREE.MeshStandardMaterial({color:c}));
@@ -1832,7 +1839,7 @@ function beginTrip(){
  if(elapsed<departure){vehicle.position.copy(startPos);overlay.querySelector('small').textContent='Please take your seat. Departure soon…';}
  else{const x=startPos.x+(destinationPos.x-startPos.x)*t,z=startPos.z+(destinationPos.z-startPos.z)*t;
  vehicle.position.set(x,mode==='Flight'?24+Math.sin(t*Math.PI)*13:mode==='Train'?.0+Math.sin(t*Math.PI)*.06:3+Math.sin(t*Math.PI)*.25,z);
- if(mode==='Train'){railway[0].position.set(startPos.x+routeDirection.x*t*startPos.distanceTo(destinationPos),0,startPos.z+routeDirection.z*t*startPos.distanceTo(destinationPos));}
+ // Track and countryside remain fixed along the complete route; only the train advances on them.
  const msgs=mode==='Flight'?['Take-off complete • North India below','Cruising above rivers, fields and city lights','Captain: Look outside for the mountain views','Beginning our descent']
  :mode==='Train'?['Train rolling past mustard fields and villages','Crossing a river bridge • Keep watching the window','Small towns and green farmland ahead','Approaching the destination station']
  :['Road trip through villages and open fields','Passing farms, roadside dhabas and small towns','Beautiful hills and river crossings ahead','Approaching the bus terminal'];
@@ -1842,7 +1849,7 @@ function beginTrip(){
  landingCity.forEach(b=>{b.visible=t>.68;});
  journeyClouds.forEach((c,i)=>{const drift=(t*180);c.position.set(vehicle.position.x+routeDirection.x*((i/48-.5)*220-drift)+sideDirection.x*((i%4-1.5)*19),14+(i%5)*5,vehicle.position.z+routeDirection.z*((i/48-.5)*220-drift)+sideDirection.z*((i%4-1.5)*19));});
  passengerView();if(elapsed<duration)requestAnimationFrame(animateJourney);else arrive();};
- function arrive(){journeyCameraActive=false;if(mode==='Train')trainGroup.visible=trainWasVisible;scenery.forEach(o=>scene.remove(o.g));journeyClouds.forEach(c=>scene.remove(c));landingCity.forEach(b=>scene.remove(b));railway.forEach(g=>scene.remove(g));if(mode==='Flight'){camera.remove(cabinWindow);}if(mode==='Flight'){fuselage.visible=true;wings.visible=true;tail.visible=true;}
+ function arrive(){journeyCameraActive=false;if(mode==='Train'){trainGroup.visible=trainWasVisible;savedSceneVisibility.forEach(({o,visible})=>o.visible=visible);}scenery.forEach(o=>scene.remove(o.g));journeyClouds.forEach(c=>scene.remove(c));landingCity.forEach(b=>scene.remove(b));railway.forEach(g=>scene.remove(g));if(mode==='Flight'){camera.remove(cabinWindow);}if(mode==='Flight'){fuselage.visible=true;wings.visible=true;tail.visible=true;}
  currentRegion=issuedTicket.to;vehicle.position.copy(destinationPos);camera.position.set(dest.x+10,heightAt(Math.round(dest.x+10),Math.round(dest.z+9))+2.2,dest.z+9);yaw=Math.PI/4;
  ownCar.position.set(dest.x-4,3,dest.z+24);camera.rotation.set(pitch,yaw,0);
  const hud=document.querySelector('#region');if(hud)hud.textContent=`📍 ${currentRegion.toUpperCase()} • ${travelRegions[currentRegion].heading}`;

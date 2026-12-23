@@ -273,3 +273,11 @@ Suggested Git commit: `Add playable Mumbai coastal district and missions`
 - Moves the train passenger camera to a side-window viewpoint, slightly elevated and angled forward across the scenery.
 - Restores the train model after arrival.
 - JavaScript syntax checked; live browser playtest not performed.
+
+
+## v1.34 — Dedicated Railway Corridor
+- Train journey temporarily hides the normal city scene and uses a separate railway corridor.
+- Continuous rails, sleepers, ballast and a green land corridor remain fixed along the route.
+- Trackside fields, small village houses and trees add countryside scenery.
+- Only the train advances along the track; the track no longer moves with the train.
+- The normal world visibility is restored after arrival.
