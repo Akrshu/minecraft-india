@@ -281,3 +281,13 @@ Suggested Git commit: `Add playable Mumbai coastal district and missions`
 - Trackside fields, small village houses and trees add countryside scenery.
 - Only the train advances along the track; the track no longer moves with the train.
 - The normal world visibility is restored after arrival.
+
+## v1.35 — Living Village Farming Guide
+- Reworked the Farm panel into a clear step-by-step in-game tutorial explaining where to get seeds, how to plant, water, grow, harvest and sell crops.
+- Explains the Jammu village farmer NPC: press N near the turbaned farmer beside the fenced farm for starter rupees and seed packets.
+- Added a visible seed-packet prop effect when planting in the world, plus a confirmation message that points players to watering and harvesting controls.
+- Added a warm, readable tutorial panel style that matches the game's village-life theme.
+- Preserves the existing physical crop beds, growth stages, animals, crafting, travel and railway systems.
+- Validation: JavaScript syntax and ZIP archive integrity checked; no live browser playtest performed.
+
+Suggested Git commit: `Add living village farming guide and planting feedback`
