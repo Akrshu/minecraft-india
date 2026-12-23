@@ -548,3 +548,20 @@ button{border-radius:12px;letter-spacing:.35px}
 #farm-panel .farm-howto ol{margin:0;padding-left:22px;display:grid;gap:8px;line-height:1.45}
 #farm-panel .farm-howto li{padding-left:3px}
 #farm-panel .farm-howto .farm-tip{margin:12px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);font-size:.9rem;color:#d8e7c9}
+
+/* v1.36 — village cooperative job board, warm timber + harvest palette */
+#village-jobs-panel{position:absolute;z-index:34;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,94vw);max-height:85vh;overflow:auto;padding:28px;border:1px solid rgba(216,190,123,.45);border-radius:25px;background:linear-gradient(150deg,rgba(31,58,39,.98),rgba(13,30,23,.98));color:#f6f2df;box-shadow:0 32px 110px #000b;backdrop-filter:blur(18px);display:none}
+#village-jobs-panel.open{display:block}
+#village-jobs-panel h2{margin:7px 0 9px;font-size:clamp(23px,4vw,30px);color:#f0d58c}
+#village-jobs-panel p{font-size:13px;line-height:1.6;color:#c4d1c2}
+#village-jobs-close{position:absolute;right:15px;top:14px;width:36px;height:36px;border:1px solid #ffffff25;background:#ffffff10;color:#f8f4e7;font-size:23px;border-radius:10px}
+.job-kicker{font-size:10px;letter-spacing:2.3px;color:#b9d0a5;font-weight:900}
+.jobs-scene-note{display:flex;align-items:center;gap:12px;margin:16px 0;padding:13px 15px;border:1px solid #c5a65b45;border-radius:15px;background:linear-gradient(90deg,#8e6c3225,#ffffff05)}
+.jobs-scene-note>span{font-size:27px}.jobs-scene-note small{display:block;margin-top:4px;color:#b9c9b9;font-size:11px;line-height:1.5}
+.village-job-card{display:flex;align-items:center;gap:14px;margin:10px 0;padding:14px;border:1px solid #ffffff18;border-radius:16px;background:linear-gradient(110deg,#ffffff0a,#ffffff03)}
+.village-job-card.ready-job{border-color:#b7cf7c70;background:linear-gradient(110deg,#597d3d30,#ffffff04)}
+.village-job-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:13px;background:#d8bd6a18;font-size:27px}
+.village-job-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.village-job-copy b{font-size:14px;color:#f1e8cb}.village-job-copy span{font-size:12px;line-height:1.45;color:#c1d0c0}.village-job-copy small{font-size:10px;color:#a7bca3}.village-job-copy em{font-style:normal;font-size:11px;font-weight:800;color:#e4c77e}
+.village-job-card button{min-width:125px;border:1px solid #c9b26b66;border-radius:10px;background:#d2b363;color:#203523;font-size:10px;font-weight:900;padding:10px}.village-job-card button:disabled{background:#ffffff10;color:#aab8a8;border-color:#ffffff12}
+#village-jobs-panel footer{margin-top:16px;padding-top:12px;border-top:1px solid #ffffff18;color:#a9bca9;font-size:11px;line-height:1.6}
+@media(max-width:600px){#village-jobs-panel{padding:21px 14px}.village-job-card{align-items:flex-start;flex-wrap:wrap;gap:10px}.village-job-card button{margin-left:58px}.village-job-copy b{font-size:12px}}

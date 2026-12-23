@@ -659,9 +659,34 @@ farmPanel.querySelector('#farm-sell-crops').onclick=()=>{if(farmCrops<3&&animalP
 farmPanel.querySelector('#farm-close').onclick=()=>farmPanel.classList.remove('open');
 function openFarm(){farmPanel.classList.toggle('open');refreshFarm();if(document.pointerLockElement)document.exitPointerLock()}
 
+// ===================== v1.36 JAMMU VILLAGE WORK & LOCAL ECONOMY =====================
+const villageJobsPanel=document.createElement('section');
+villageJobsPanel.id='village-jobs-panel';
+villageJobsPanel.innerHTML=`<button id="village-jobs-close" aria-label="Close village jobs">×</button>
+<div class="job-kicker">JAMMU VALLEY • VILLAGE COOPERATIVE</div><h2>🧺 Village Work Board</h2>
+<p class="jobs-intro">Local shopkeepers and the village dairy need your help. Grow or gather goods, bring them to the cooperative, and earn rupees for your next seed packet or adventure.</p>
+<div class="jobs-scene-note"><span>📍</span><div><b>Village Cooperative</b><small>Jobs are handled here in the board. These are local village errands—not real-world deliveries.</small></div></div>
+<div id="village-job-cards"></div><footer>Press <b>B</b> to open jobs • <b>F</b> to manage your farm • Harvest and animal goods are counted from your farm stock.</footer>`;
+document.querySelector('#app').appendChild(villageJobsPanel);
+const villageJobClaims=new Set();
+const villageJobs=[
+ {title:'Fresh produce for the bazaar',desc:'Deliver 3 harvested crops to the village market.',icon:'🥕',need:()=>farmCrops>=3,consume:()=>{farmCrops-=3},reward:350,xp:75,stock:()=>`${farmCrops}/3 crops`},
+ {title:'Morning dairy collection',desc:'Bring 2 animal goods to the village dairy counter.',icon:'🥛',need:()=>animalProducts>=2,consume:()=>{animalProducts-=2},reward:280,xp:60,stock:()=>`${animalProducts}/2 goods`},
+ {title:'Farm cooperative bulk order',desc:'Deliver 5 crops and 2 animal goods for a bigger village order.',icon:'🧺',need:()=>farmCrops>=5&&animalProducts>=2,consume:()=>{farmCrops-=5;animalProducts-=2},reward:700,xp:150,stock:()=>`${farmCrops}/5 crops • ${animalProducts}/2 goods`}
+];
+function refreshVillageJobs(){
+ const cards=villageJobsPanel.querySelector('#village-job-cards');
+ cards.innerHTML=villageJobs.map((j,i)=>{const done=j.need(),claimed=villageJobClaims.has(i);return `<article class="village-job-card ${done?'ready-job':''}"><div class="village-job-icon">${j.icon}</div><div class="village-job-copy"><b>${j.title}</b><span>${j.desc}</span><small>${claimed?'ORDER COMPLETED':done?'GOODS READY FOR DELIVERY':'NEEDS MORE GOODS'} • ${j.stock()}</small><em>Reward ₹${j.reward} + ${j.xp} XP</em></div><button data-vjob="${i}" ${claimed||!done?'disabled':''}>${claimed?'DELIVERED ✓':done?'DELIVER GOODS':'IN PROGRESS'}</button></article>`}).join('');
+ cards.querySelectorAll('[data-vjob]:not(:disabled)').forEach(btn=>btn.onclick=()=>{const i=Number(btn.dataset.vjob),j=villageJobs[i];if(villageJobClaims.has(i)||!j.need())return;j.consume();villageJobClaims.add(i);player.money+=j.reward;farmXP+=j.xp;updateWallet();refreshVillageJobs();refreshFarm();toast(`🧺 Village order delivered! +₹${j.reward} • +${j.xp} farm XP`);});
+ villageJobsPanel.querySelector('footer').innerHTML=`Village orders completed <b>${villageJobClaims.size}/3</b> • Press <b>B</b> to close/open • <b>F</b> farm panel`;
+}
+villageJobsPanel.querySelector('#village-jobs-close').onclick=()=>villageJobsPanel.classList.remove('open');
+function openVillageJobs(){villageJobsPanel.classList.toggle('open');refreshVillageJobs();if(document.pointerLockElement)document.exitPointerLock();}
+
+
 document.querySelector('#task-board-button')?.addEventListener('click',()=>{taskBoard.classList.toggle('open');refreshTaskBoard();if(document.pointerLockElement)document.exitPointerLock();});
 document.addEventListener('keydown',e=>{
-  if(e.code==='KeyF'&&started&&!travelBusy){openFarm();return;}if(e.code==='KeyG'&&started&&!travelBusy){feedVillageAnimal();return;}if(e.code==='KeyN'&&started&&!travelBusy){talkToFarmer();return;}if(e.code==='KeyP'&&started&&!travelBusy){plantInWorld();return;}if(e.code==='KeyH'&&started&&!travelBusy){harvestWorldFarm();return;}if(e.code==='KeyK'&&started&&!travelBusy){waterWorldFarm();return;}if(e.code==='KeyV'&&!e.repeat&&!travelBusy&&!drivingCar&&!boating){thirdPerson=!thirdPerson;toast(thirdPerson?'👤 Third-person view':'👁 First-person view');}
+  if(e.code==='KeyF'&&started&&!travelBusy){openFarm();return;}if(e.code==='KeyB'&&started&&!travelBusy){openVillageJobs();return;}if(e.code==='KeyG'&&started&&!travelBusy){feedVillageAnimal();return;}if(e.code==='KeyN'&&started&&!travelBusy){talkToFarmer();return;}if(e.code==='KeyP'&&started&&!travelBusy){plantInWorld();return;}if(e.code==='KeyH'&&started&&!travelBusy){harvestWorldFarm();return;}if(e.code==='KeyK'&&started&&!travelBusy){waterWorldFarm();return;}if(e.code==='KeyV'&&!e.repeat&&!travelBusy&&!drivingCar&&!boating){thirdPerson=!thirdPerson;toast(thirdPerson?'👤 Third-person view':'👁 First-person view');}
   if(e.code==='KeyJ'&&started&&!travelBusy){journal.classList.toggle('open');refreshJournal();}if(e.code==='KeyT'&&started&&!travelBusy){taskBoard.classList.toggle('open');refreshTaskBoard();if(document.pointerLockElement)document.exitPointerLock();}});
 
 function updateLake(dt,time){
