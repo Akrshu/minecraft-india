@@ -630,72 +630,13 @@ const villageAnimals=[];
 const animalMat=new THREE.MeshStandardMaterial({color:0xf0e7d5,roughness:.9});
 const cowMat=new THREE.MeshStandardMaterial({color:0xeee4d4,roughness:1});
 const darkAnimalMat=new THREE.MeshStandardMaterial({color:0x45372b,roughness:1});
-
-function makeVillageAnimal(kind,x,z){
- const g=new THREE.Group();
- const cow=kind==='cow';
- const coat=cow?0x8b5b3d:0xf1eee4;
- const dark=cow?0x33251d:0x4a3428;
- const mat=new THREE.MeshStandardMaterial({color:coat,roughness:.92});
- const darkMat=new THREE.MeshStandardMaterial({color:dark,roughness:.94});
- const cream=new THREE.MeshStandardMaterial({color:cow?0xc7a78a:0xe2d9ca,roughness:.92});
- const black=new THREE.MeshStandardMaterial({color:0x241d19,roughness:.95});
- const pink=new THREE.MeshStandardMaterial({color:0x9c645b,roughness:.9});
- const eyeMat=new THREE.MeshStandardMaterial({color:0x17130f});
- function part(geo,m,px,py,pz){const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
- // Smooth-ish low-poly torso with tapered shoulder/hip proportions, not a cube.
- part(new THREE.SphereGeometry(cow?0.72:0.43,12,8),mat,0,.72,0).scale.set(cow?1.28:1.15,.78, cow?0.72:.88);
- if(cow){
-  // Distinct irregular coat patches laid over the body
-  const patchMat=new THREE.MeshStandardMaterial({color:0xf0e5d5,roughness:.95});
-  part(new THREE.SphereGeometry(.27,8,6),patchMat,-.38,1.03,.35).scale.set(1.1,.65,.22);
-  part(new THREE.SphereGeometry(.19,8,6),patchMat,.42,.82,-.38).scale.set(1.1,.75,.22);
-  // Neck and sloping shoulders
-  part(new THREE.SphereGeometry(.43,10,8),mat,.56,.93,0).scale.set(.82,1.08,.78);
-  // Head and muzzle facing forward (+X)
-  part(new THREE.SphereGeometry(.34,10,8),mat,.93,1.22,0).scale.set(1.05,.95,.85);
-  part(new THREE.SphereGeometry(.22,10,8),cream,1.18,1.08,0).scale.set(.95,.62,.78);
-  // Ears
-  part(new THREE.SphereGeometry(.16,8,6),mat,.79,1.36,.34).scale.set(.95,.35,1.2);
-  part(new THREE.SphereGeometry(.16,8,6),mat,.79,1.36,-.34).scale.set(.95,.35,1.2);
-  // Small horns
-  part(new THREE.ConeGeometry(.075,.22,6),cream,.76,1.57,.19).rotation.z=-.28;
-  part(new THREE.ConeGeometry(.075,.22,6),cream,.76,1.57,-.19).rotation.z=-.28;
-  // Eyes on both sides
-  part(new THREE.SphereGeometry(.045,6,5),eyeMat,1.02,1.32,.27);
-  part(new THREE.SphereGeometry(.045,6,5),eyeMat,1.02,1.32,-.27);
-  // Udder
-  part(new THREE.SphereGeometry(.19,8,6),pink,-.28,.36,0).scale.set(1,.7,.9);
-  for(const zz of [-.1,.1])part(new THREE.CylinderGeometry(.035,.04,.16,6),pink,-.38,.25,zz);
-  // Four legs, rounded upper joints and tapered lower legs
-  for(const xx of [-.48,.48])for(const zz of [-.38,.38]){
-    part(new THREE.CylinderGeometry(.105,.075,.48,7),mat,xx,.31,zz);
-    part(new THREE.SphereGeometry(.105,7,5),darkMat,xx,.075,zz).scale.set(1,.55,1);
-  }
-  // Tail with tuft
-  const tail=part(new THREE.CylinderGeometry(.035,.025,.48,6),mat,-.82,.82,0);tail.rotation.z=.7;
-  part(new THREE.SphereGeometry(.09,7,5),darkMat,-1.02,.61,0);
- }else{
-  // Chicken: oval body, neck, head, beak, comb, wings and thin feet
-  part(new THREE.SphereGeometry(.28,10,8),cream,.12,.52,0).scale.set(1.18,.95,.9);
-  part(new THREE.SphereGeometry(.14,9,7),cream,.34,.75,0);
-  part(new THREE.SphereGeometry(.16,9,7),cream,.42,.88,0);
-  part(new THREE.ConeGeometry(.055,.16,5),pink,.58,.86,0).rotation.z=-Math.PI/2;
-  part(new THREE.SphereGeometry(.035,6,5),eyeMat,.46,.93,.105);
-  part(new THREE.SphereGeometry(.035,6,5),eyeMat,.46,.93,-.105);
-  part(new THREE.SphereGeometry(.07,7,5),pink,.4,1.02,0).scale.set(.8,1.3,.7);
-  part(new THREE.SphereGeometry(.19,8,6),mat,-.03,.58,.27).scale.set(.9,.65,.18);
-  part(new THREE.SphereGeometry(.19,8,6),mat,-.03,.58,-.27).scale.set(.9,.65,.18);
-  for(const zz of [-.12,.12]){
-    part(new THREE.CylinderGeometry(.025,.025,.17,5),pink,.12,.22,zz);
-    part(new THREE.CylinderGeometry(.02,.035,.12,5),pink,.16,.12,zz).rotation.z=Math.PI/2;
-  }
- }
- g.position.set(x,heightAt(x,z),z);
- g.userData={kind,homeX:x,homeZ:z,phase:Math.random()*Math.PI*2};
- scene.add(g);villageAnimals.push(g);return g;
+function makeVillageAnimal(type,x,z){
+ const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(type==='cow'?1.15:.62,.62,type==='cow'?.55:.42),type==='cow'?cowMat:animalMat);body.position.y=.58;g.add(body);
+ const head=new THREE.Mesh(new THREE.BoxGeometry(.34,.34,.34),type==='cow'?cowMat:animalMat);head.position.set(.55,.78,0);g.add(head);
+ for(let i=0;i<4;i++){const leg=new THREE.Mesh(new THREE.BoxGeometry(.12,.36,.12),darkAnimalMat);leg.position.set((i<2?-.34:.34),.22,(i%2?-.16:.16));g.add(leg)}
+ if(type==='cow'){const patch=new THREE.Mesh(new THREE.BoxGeometry(.26,.2,.12),darkAnimalMat);patch.position.set(-.12,.72,.29);g.add(patch);const udder=new THREE.Mesh(new THREE.BoxGeometry(.22,.16,.2),new THREE.MeshStandardMaterial({color:0xdba8b1}));udder.position.set(-.18,.28,0);g.add(udder)}else{const wing=new THREE.Mesh(new THREE.BoxGeometry(.2,.22,.08),new THREE.MeshStandardMaterial({color:0xd5c5a7}));wing.position.set(0,.63,.23);g.add(wing)}
+ g.position.set(x,heightAt(Math.round(x),Math.round(z)),z);scene.add(g);villageAnimals.push({type,group:g,x,z,homeX:x,homeZ:z,nextMove:Date.now()+3000,fed:false});return g;
 }
-
 function createVillageFarmLife(){
  // Small fenced paddock, shed and water trough near the Jammu starting region.
  const cx=82,cz=28,gy=heightAt(cx,cz);const wood=new THREE.MeshStandardMaterial({color:0x8a633c,roughness:1});

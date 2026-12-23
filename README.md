@@ -325,7 +325,8 @@ Suggested Git commit: `Add living village farming guide and planting feedback`
 - Validation: JavaScript syntax and ZIP integrity checked; browser gameplay not independently play-tested.
 
 
-## v1.40 — Village Animal Visual Upgrade
-- Reworked cow and chicken models from blocky placeholder shapes into layered low-poly silhouettes with body, head, muzzle, ears, horns, eyes, legs, tail and udder details; chickens get wings, beak, comb and feet.
-- Added natural coat patches and softer proportions while keeping the existing feeding, roaming and farm systems.
-- Validation: source syntax and ZIP integrity checked; browser visual playtest not independently performed.
+## v1.41 — World Rendering Recovery
+- Restored the known-good v1.39 world rendering/gameplay source after the v1.40 animal-model replacement caused a blank-looking world in the user's screenshot.
+- Preserves the permanent paddock waypoint HUD and full M live map from v1.39.
+- Reverts the experimental v1.40 cow/chicken model code for stability; this release prioritizes restoring the world over new animal visuals.
+- Validation: ZIP integrity checked. Browser playtest not available here.
