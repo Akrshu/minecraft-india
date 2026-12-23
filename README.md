@@ -315,3 +315,11 @@ Suggested Git commit: `Add living village farming guide and planting feedback`
 - Map overlay is toggled by M or the close button and does not pause the Three.js render loop.
 - Live blue player marker, gold paddock/cow marker, approximate block distance and compass direction update during gameplay.
 - Schematic map is a guide rather than a GPS-accurate street map.
+
+
+## v1.39 — Permanent Paddock Waypoint HUD
+- Added an always-visible live waypoint panel in normal gameplay so you do not need to repeatedly open the M map.
+- Direction arrow, compass bearing and distance to village paddock (world target X 82, Z 28) refresh continuously.
+- Panel changes styling when you are within five blocks of the paddock.
+- Press M for the full schematic live map when needed.
+- Validation: JavaScript syntax and ZIP integrity checked; browser gameplay not independently play-tested.

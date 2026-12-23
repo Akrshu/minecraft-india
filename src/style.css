@@ -571,3 +571,15 @@ button{border-radius:12px;letter-spacing:.35px}
 #live-map-panel.open{display:block}#live-map-panel h2{margin:7px 0;color:#e6cb86;font-size:25px}#live-map-panel p{font-size:12px;line-height:1.55;color:#c2d1bd}#live-map-close{position:absolute;right:13px;top:12px;width:35px;height:35px;border:1px solid #ffffff22;background:#ffffff0c;color:#f4ecd5;border-radius:10px;font-size:23px}
 .map-eyebrow{font-size:10px;letter-spacing:2px;color:#b9d4a2;font-weight:900}.map-frame{position:relative;width:min(420px,100%);margin:15px auto 12px;border:5px solid #bba16b;border-radius:19px;overflow:hidden;box-shadow:0 10px 30px #0007}.map-frame canvas{display:block;width:100%;height:auto;aspect-ratio:1}.map-north{position:absolute;right:12px;top:12px;padding:7px 10px;border-radius:9px;background:#10251edb;color:#e9d49a;font-weight:900}.map-legend{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;color:#cbd6c2;font-size:11px}.map-legend span{display:flex;align-items:center;gap:5px}.map-dot{display:inline-block;width:10px;height:10px;border-radius:50%}.map-dot.you{background:#6fd8ff}.map-dot.farm{background:#d9b65c}.map-directions{display:flex;flex-direction:column;gap:4px;margin:14px 0;padding:13px 15px;border:1px solid #cbb16a44;border-radius:13px;background:#d4b36512;color:#f0dfb2}.map-directions strong{font-size:20px;color:#f5d77f}.map-directions span{font-size:11px;line-height:1.5;color:#c2d1bd}#live-map-panel>small{display:block;text-align:center;color:#9eb49c;font-size:10px}
 @media(max-width:500px){#live-map-panel{padding:17px 12px}#live-map-panel h2{font-size:21px}}
+
+
+/* v1.39 permanent paddock compass: stays visible in the live world */
+#paddock-waypoint-hud{position:fixed;z-index:24;right:20px;top:390px;width:205px;padding:13px 15px;border:1px solid #d8bd76aa;border-radius:15px;background:linear-gradient(145deg,#18372beF,#10251deF);color:#f4ecd5;box-shadow:0 8px 26px #0006;pointer-events:none;backdrop-filter:blur(8px)}
+#paddock-waypoint-hud .waypoint-label{font-size:10px;font-weight:900;letter-spacing:1.2px;color:#d9c17d;margin-bottom:7px}
+#paddock-waypoint-hud .waypoint-main{display:flex;align-items:center;gap:9px}
+#paddock-waypoint-hud #waypoint-arrow{display:grid;place-items:center;width:35px;height:35px;border-radius:10px;background:#d5b96c;color:#183327;font-size:25px;font-weight:900}
+#paddock-waypoint-hud #waypoint-distance{font-size:17px;color:#f5e3ac}
+#paddock-waypoint-hud #waypoint-bearing{margin-top:6px;font-size:11px;color:#c5d6c1}
+#paddock-waypoint-hud small{display:block;margin-top:7px;font-size:9px;color:#96b19a}
+#paddock-waypoint-hud.nearby{border-color:#9bd78c;background:linear-gradient(145deg,#28553aF2,#153324F2)}
+@media(max-width:650px){#paddock-waypoint-hud{right:10px;top:375px;width:165px;padding:10px}#paddock-waypoint-hud #waypoint-distance{font-size:14px}}

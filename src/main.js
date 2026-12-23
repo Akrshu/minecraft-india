@@ -685,6 +685,32 @@ function openVillageJobs(){villageJobsPanel.classList.toggle('open');refreshVill
 
 
 document.querySelector('#task-board-button')?.addEventListener('click',()=>{taskBoard.classList.toggle('open');refreshTaskBoard();if(document.pointerLockElement)document.exitPointerLock();});
+
+// v1.39: persistent paddock waypoint HUD, visible during normal gameplay.
+let paddockWaypointHud=null;
+function createPaddockWaypointHud(){
+ if(paddockWaypointHud)return;
+ paddockWaypointHud=document.createElement('aside');
+ paddockWaypointHud.id='paddock-waypoint-hud';
+ paddockWaypointHud.innerHTML=`<div class="waypoint-label">🐄 VILLAGE PADDOCK</div><div class="waypoint-main"><span id="waypoint-arrow">↗</span><strong id="waypoint-distance">Finding paddock…</strong></div><div id="waypoint-bearing">Walk toward the gold waypoint</div><small>Live direction • Press M for full map</small>`;
+ document.body.appendChild(paddockWaypointHud);
+ updatePaddockWaypointHud();
+}
+function updatePaddockWaypointHud(){
+ if(!paddockWaypointHud||!camera)return;
+ const px=camera.position.x,pz=camera.position.z,fx=82,fz=28;
+ const dx=fx-px,dz=fz-pz,dist=Math.hypot(dx,dz);
+ const bearing=(Math.atan2(dx,-dz)*180/Math.PI+360)%360;
+ const compass=['N','NE','E','SE','S','SW','W','NW'][Math.round(bearing/45)%8];
+ const arrow=['↑','↗','→','↘','↓','↙','←','↖'][Math.round(bearing/45)%8];
+ const d=document.querySelector('#waypoint-distance'),b=document.querySelector('#waypoint-bearing'),a=document.querySelector('#waypoint-arrow');
+ if(d)d.textContent=dist<5?'Paddock nearby!':`${dist.toFixed(0)} blocks away`;
+ if(b)b.textContent=`${compass} • X 82, Z 28`;
+ if(a)a.textContent=arrow;
+ paddockWaypointHud.classList.toggle('nearby',dist<5);
+}
+createPaddockWaypointHud();
+
 document.addEventListener('keydown',e=>{
   if(e.code==='KeyF'&&started&&!travelBusy){openFarm();return;}if(e.code==='KeyB'&&started&&!travelBusy){openVillageJobs();return;}if(e.code==='KeyG'&&started&&!travelBusy){feedVillageAnimal();return;}if(e.code==='KeyN'&&started&&!travelBusy){talkToFarmer();return;}if(e.code==='KeyP'&&started&&!travelBusy){plantInWorld();return;}if(e.code==='KeyH'&&started&&!travelBusy){harvestWorldFarm();return;}if(e.code==='KeyK'&&started&&!travelBusy){waterWorldFarm();return;}if(e.code==='KeyV'&&!e.repeat&&!travelBusy&&!drivingCar&&!boating){thirdPerson=!thirdPerson;toast(thirdPerson?'👤 Third-person view':'👁 First-person view');}
   if(e.code==='KeyJ'&&started&&!travelBusy){journal.classList.toggle('open');refreshJournal();}if(e.code==='KeyT'&&started&&!travelBusy){taskBoard.classList.toggle('open');refreshTaskBoard();if(document.pointerLockElement)document.exitPointerLock();}});
@@ -3012,6 +3038,6 @@ if(playerAction!=='sleep'&&!characterPanel?.classList.contains('open')){
   if(player.hunger===0){damageTimer+=dt;if(damageTimer>14){damageTimer=0;player.health=Math.max(0,player.health-1);updateStats();if(player.health===0){player.health=5;player.hunger=5;camera.position.set(spawn.x,heightAt(spawn.x,spawn.z)+player.height+.55,spawn.z);updateStats();toast('You rested at the valley camp and recovered.');}}}
 }
 const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);const elapsed=clock.elapsedTime;update(dt);updateAmbient(dt,elapsed);updateLake(dt,elapsed);updateSky(elapsed);updateWorldFarm();updateVillageAnimals();drawJammuLiveMap();renderer.render(scene,camera);}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);const elapsed=clock.elapsedTime;update(dt);updateAmbient(dt,elapsed);updateLake(dt,elapsed);updateSky(elapsed);updateWorldFarm();updateVillageAnimals();drawJammuLiveMap();updatePaddockWaypointHud();renderer.render(scene,camera);}
 animate();
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
